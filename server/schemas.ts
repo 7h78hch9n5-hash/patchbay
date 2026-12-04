@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-const https = (u: string) => /^https:\/\/[^\s]+$/.test(u);
-
 /** What the model is asked to return for a piece of gear. Kept flat and required so it works as a strict output format. */
 export const LookupAnswer = z.object({
   found: z.boolean().describe('false when no trustworthy spec for this exact model was found'),
@@ -32,35 +30,7 @@ export const FirmwareAnswer = z.object({
 });
 export type FirmwareAnswer = z.infer<typeof FirmwareAnswer>;
 
-const text = (s: string, max: number) => s.replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, max);
-const channels = (list: number[]) => [...new Set(list.filter((n) => Number.isInteger(n) && n >= 1 && n <= 16))].sort((a, b) => a - b);
-
-/** What the server hands the browser: the answer cut down to plain, bounded values. Web text is data, never markup or instructions. */
-export function cleanLookup(a: LookupAnswer) {
-  return {
-    found: a.found && a.ports.length > 0,
-    maker: text(a.maker, 80),
-    model: text(a.model, 80),
-    ports: a.ports.slice(0, 96).map((p) => ({ name: text(p.name, 60), kind: p.kind, dir: p.dir, connector: text(p.connector, 40) || undefined })),
-    midi: { rx: channels(a.midiRx), tx: channels(a.midiTx) },
-    note: text(a.note, 300) || undefined,
-    sources: a.sources.filter(https).slice(0, 8),
-  };
-}
-export type LookupResult = ReturnType<typeof cleanLookup>;
-
-export function cleanFirmware(a: FirmwareAnswer) {
-  const latest = text(a.latest, 40);
-  return {
-    found: a.found && !!latest,
-    latest: latest || undefined,
-    url: https(a.url) ? a.url : undefined,
-    releasedAt: /^\d{4}-\d{2}-\d{2}$/.test(a.releasedAt) ? a.releasedAt : undefined,
-    note: text(a.note, 300) || undefined,
-    sources: a.sources.filter(https).slice(0, 8),
-  };
-}
-export type FirmwareResult = ReturnType<typeof cleanFirmware>;
+export { cleanFirmware, cleanLookup, type FirmwareResult, type LookupResult } from '../src/model/answers';
 
 export const LookupRequest = z.object({ maker: z.string().trim().max(80), model: z.string().trim().min(1).max(80), category: z.string().max(20).optional() });
 export const FirmwareRequest = z.object({ maker: z.string().trim().max(80), model: z.string().trim().min(1).max(80) });

@@ -275,3 +275,61 @@ describe('tidy', () => {
     expect(x('p')).toBeLessThan(x('f1'));
   });
 });
+
+import { canon as canonJson, cleanLookup as cleanFound, firmwarePatches, mergePorts } from './answers';
+
+describe('jacks found for gear already on the canvas', () => {
+  const have = [
+    { name: 'L', kind: 'audio', dir: 'out' },
+    { name: 'R', kind: 'audio', dir: 'out' },
+  ] as const;
+  const found = [
+    { name: 'Output L', kind: 'audio', dir: 'out' },
+    { name: 'Output R', kind: 'audio', dir: 'out' },
+    { name: 'Headphones', kind: 'audio', dir: 'out' },
+    { name: 'MIDI In', kind: 'midi', dir: 'in' },
+    { name: 'MIDI Out', kind: 'midi', dir: 'out' },
+    { name: 'USB', kind: 'usb', dir: 'both' },
+  ] as const;
+  it('offers only what is missing, matching a stereo pair by its sides', () => {
+    expect(mergePorts([...have], [...found]).map((p) => p.name)).toEqual(['Headphones', 'MIDI In', 'MIDI Out', 'USB']);
+  });
+  it('matches the same name written another way, and a lone jack of the same kind', () => {
+    expect(mergePorts([{ name: 'midi in', kind: 'midi', dir: 'in' }, { name: 'Main', kind: 'audio', dir: 'out' }], [...found]).map((p) => p.name)).toEqual(['Output R', 'Headphones', 'MIDI Out', 'USB']);
+    expect(mergePorts([{ name: 'Left Output', kind: 'audio', dir: 'out' }], [{ name: 'Output L', kind: 'audio', dir: 'out' }])).toEqual([]);
+  });
+  it('finds nothing to add twice', () => {
+    expect(mergePorts([...have, ...mergePorts([...have], [...found])], [...found])).toEqual([]);
+  });
+  it('drops jacks that are not in the expected shape', () => {
+    const r = cleanFound({ found: true, maker: 'A', model: 'B', ports: [{ name: 'Out', kind: 'audio', dir: 'out' }, { name: 'X', kind: 'laser', dir: 'out' }, 'junk', { kind: 'midi', dir: 'in' }], midiRx: 'all' });
+    expect(r.ports.map((p) => p.name)).toEqual(['Out']);
+    expect(r.midi).toEqual({ rx: [], tx: [] });
+    expect(cleanFound('nonsense').found).toBe(false);
+  });
+});
+
+describe('results of a web firmware check', () => {
+  const devices = [
+    { id: 'a', firmware: { installed: '1.0', watch: true } },
+    { id: 'b', firmware: { latest: '2.0', checkedAt: '2026-12-01T00:00:00.000Z' } },
+  ];
+  it('lands on the device it names, keeping what was typed', () => {
+    const [p] = firmwarePatches(devices, [{ id: 'a', found: true, latest: '1.17', url: 'https://maker.example/dl', note: '', checkedAt: '2026-12-04T23:01:56Z' }, { id: 'gone', found: true, latest: '9', checkedAt: '2026-12-04T23:01:56Z' }]);
+    expect(p).toEqual({ id: 'a', firmware: { installed: '1.0', watch: true, latest: '1.17', url: 'https://maker.example/dl', note: undefined, checkedAt: '2026-12-04T23:01:56.000Z' } });
+  });
+  it('is used once: an older or already applied result changes nothing', () => {
+    expect(firmwarePatches(devices, [{ id: 'b', found: true, latest: '1.9', checkedAt: '2026-11-30T00:00:00Z' }, { id: 'b', found: true, latest: '2.0', checkedAt: '2026-12-01T00:00:00Z' }, { id: 'a', found: true, latest: '3' }])).toEqual([]);
+  });
+  it('a miss clears the old version and says so; a bad link is dropped', () => {
+    const [p] = firmwarePatches(devices, [{ id: 'b', found: false, latest: '', url: 'javascript:alert(1)', note: '', checkedAt: '2026-12-04T00:00:00Z' }]);
+    expect(p.firmware).toMatchObject({ latest: undefined, url: undefined, note: 'No firmware found for this device.' });
+  });
+});
+
+describe('telling our own save from a change made elsewhere', () => {
+  it('ignores key order and missing values', () => {
+    expect(canonJson({ b: 1, a: [{ y: 2, x: undefined, z: null }] })).toBe(canonJson({ a: [{ z: null, y: 2 }], b: 1 }));
+    expect(canonJson({ a: 1 })).not.toBe(canonJson({ a: 2 }));
+  });
+});

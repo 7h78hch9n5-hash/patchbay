@@ -1,8 +1,8 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { useStudio } from '../model/store';
 import { KIND_TINT } from '../model/colors';
 import { channelTable, midiChains, midiLinks } from '../model/midi';
-import { Group } from './controls';
+import { Channels, Group, Row } from './controls';
 
 export function MidiView() {
   const devices = useStudio((s) => s.devices);
@@ -15,6 +15,10 @@ export function MidiView() {
     const c = cables.find((x) => x.id === id);
     if (c) useStudio.getState().setHover(c.from);
   };
+  const [open, setOpen] = useState<string | null>(null);
+  const gear = devices.filter((d) => !d.bay);
+  const { updateDevice } = useStudio.getState();
+  const short = (list: number[]) => (list.length ? list.join(' ') : '–');
   const names = (list: { name: string }[]) => (list.length ? list.map((d) => d.name).join(', ') : <span className="none">–</span>);
   return (
     <>
@@ -34,8 +38,31 @@ export function MidiView() {
           ))}
         </div>
         <p className="note" style={{ marginTop: 10 }}>
-          Set a device's channels by selecting it. A channel in orange has more than one listener.
+          A channel in orange has more than one listener. Set each device's channels below.
         </p>
+      </Group>
+      <Group name="Devices" tint={KIND_TINT.midi} count={gear.length}>
+        {!gear.length && <p className="note">No gear yet.</p>}
+        {gear.map((d) => (
+          <Fragment key={d.id}>
+            <button className="list-row" aria-expanded={open === d.id} onClick={() => setOpen(open === d.id ? null : d.id)}>
+              <span className="name">{d.name}</span>
+              <span className="meta num">
+                in {short(d.midi.rx)} · out {short(d.midi.tx)}
+              </span>
+            </button>
+            {open === d.id && (
+              <div className="midi-edit">
+                <Row label="Listens on">
+                  <Channels label={`${d.name} receive channels`} value={d.midi.rx} onChange={(rx) => updateDevice(d.id, { midi: { ...d.midi, rx } })} />
+                </Row>
+                <Row label="Sends on">
+                  <Channels label={`${d.name} send channels`} value={d.midi.tx} onChange={(tx) => updateDevice(d.id, { midi: { ...d.midi, tx } })} />
+                </Row>
+              </div>
+            )}
+          </Fragment>
+        ))}
       </Group>
       <Group name="Chain" tint={KIND_TINT.midi} count={links.length ? `${links.length} ${links.length === 1 ? 'cable' : 'cables'}` : undefined}>
         {!chains.length && <p className="note">No MIDI cables yet. Run one from a MIDI out to a MIDI in.</p>}

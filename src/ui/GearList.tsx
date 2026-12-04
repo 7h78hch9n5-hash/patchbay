@@ -3,6 +3,7 @@ import { CATEGORY_TINT } from '../model/colors';
 import { CATEGORIES, type Device } from '../model/types';
 import { needsUpdate } from '../model/firmware';
 import { Group } from './controls';
+import { FindAll } from './FindJacks';
 
 export function DeviceRow({ d, meta }: { d: Device; meta?: string }) {
   const { select, fly } = useStudio.getState();
@@ -37,6 +38,7 @@ export function GearList() {
     );
   return (
     <>
+      <FindAll />
       {CATEGORIES.map((c) => {
         const list = devices.filter((d) => d.category === c.id);
         if (!list.length) return null;

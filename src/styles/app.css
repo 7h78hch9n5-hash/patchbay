@@ -347,3 +347,8 @@ a:hover { text-decoration-color: var(--ctl-ink); }
   .labels-scroll { padding: 0; overflow: visible; }
   .sheet-paper { padding: 0 !important; width: auto !important; min-height: 0 !important; }
 }
+
+/* Found jacks waiting for a yes, and channels edited in the MIDI list. */
+.found { margin: 4px 0 10px; }
+.found .list-row { cursor: default; }
+.midi-edit { padding: 2px 0 10px; }

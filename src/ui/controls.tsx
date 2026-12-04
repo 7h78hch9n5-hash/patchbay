@@ -94,6 +94,21 @@ export function PortsEditor({ ports, onChange }: { ports: Port[]; onChange: (p: 
             + {KIND_NAMES[k]}
           </button>
         ))}
+        {!ports.some((p) => p.kind === 'midi') && (
+          <button
+            className="chip"
+            title="Add a MIDI In and a MIDI Out in one go"
+            onClick={() =>
+              onChange([
+                ...ports,
+                { id: uid(), name: 'MIDI In', kind: 'midi', dir: 'in', connector: 'DIN-5' },
+                { id: uid(), name: 'MIDI Out', kind: 'midi', dir: 'out', connector: 'DIN-5' },
+              ])
+            }
+          >
+            + MIDI in / out
+          </button>
+        )}
       </div>
       {ports.map((p) => (
         <div className="ports-edit" key={p.id}>

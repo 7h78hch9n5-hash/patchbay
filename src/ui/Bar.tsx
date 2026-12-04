@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { useReactFlow } from '@xyflow/react';
 import { useStudio, type Layers } from '../model/store';
 import { KIND_TINT } from '../model/colors';
-import { NO_LOOKUPS, checkAllFirmware, exportStudio, importStudio, useChecks } from '../api';
+import { NO_LOOKUPS, checkAllFirmware, exportStudio, importStudio, useChecks, useFirmwareRoute } from '../api';
 import { fitStudio } from '../canvas/Canvas';
 import { estimateSize, tidy } from '../model/layout';
 
@@ -25,6 +25,7 @@ export function Bar() {
   const saveState = useStudio((s) => s.saveState);
   const storage = useStudio((s) => s.storage);
   const checking = useChecks((s) => Object.values(s.busy).some(Boolean));
+  const route = useFirmwareRoute();
   const s = useStudio.getState;
 
   const status = saveState === 'error' ? 'Not saved' : saveState === 'memory' ? 'Not kept: use Export' : `${gear} gear · ${cables} ${cables === 1 ? 'cable' : 'cables'}`;
@@ -33,7 +34,7 @@ export function Bar() {
       <span
         className="status num"
         style={saveState === 'error' || saveState === 'memory' ? { color: 'var(--ctl-lfo)' } : undefined}
-        title={saveState === 'memory' ? 'This browser gave the page nowhere to keep the studio. Export it before closing.' : saveState === 'error' ? 'The last change could not be saved. Is the server still running?' : storage === 'browser' ? 'No server: saved in this browser only' : 'Saved to data/studio.json'}
+        title={saveState === 'memory' ? 'This browser gave the page nowhere to keep the studio. Export it before closing.' : saveState === 'error' ? storage === 'cloud' ? 'The last change could not be saved. Check the connection; the next change tries again.' : 'The last change could not be saved. Is the server still running?' : storage === 'browser' ? 'Saved in this browser only' : storage === 'cloud' ? 'Kept with this page: the same studio on your phone and your computer' : 'Saved to data/studio.json'}
       >
         {status}
       </span>
@@ -73,8 +74,8 @@ export function Bar() {
       </button>
       <span className="divider" />
       <button
-        disabled={checking || gear === 0 || storage === 'browser'}
-        title={storage === 'browser' ? NO_LOOKUPS : undefined}
+        disabled={checking || gear === 0 || route === 'none'}
+        title={route === 'none' ? NO_LOOKUPS : undefined}
         onClick={() => {
           s().setSection('firmware');
           checkAllFirmware();

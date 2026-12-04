@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Cable, CardStyle, Category, Device, NormalMode, Port, PortKind, PortRef, Studio } from './types';
+import type { Cable, CardStyle, Category, Device, Firmware, NormalMode, Port, PortKind, PortRef, Studio } from './types';
 import { DEFAULT_CARD, emptyStudio, uid } from './types';
 import { canConnect, pruneCables } from './validate';
 import { indexStudio, trace, type Trace } from './trace';
@@ -12,6 +12,7 @@ export const narrow = () => typeof window !== 'undefined' && window.innerWidth <
 export const snap = (v: number) => Math.round(v / GRID) * GRID;
 
 export type Section = 'inspector' | 'add' | 'gear' | 'midi' | 'patch' | 'firmware' | 'search' | 'style';
+export type Storage = 'server' | 'cloud' | 'browser';
 export type Selection = { type: 'device' | 'cable'; id: string } | null;
 export type Layers = Record<PortKind, boolean> & { fixed: boolean };
 
@@ -24,8 +25,8 @@ interface Snapshot {
 interface State extends Studio {
   card: CardStyle;
   loaded: boolean;
-  /** 'server', or 'browser' when the server could not be reached and the studio lives in localStorage. */
-  storage: 'server' | 'browser';
+  /** 'server' on the computer; 'cloud' when the hosted page keeps it with itself; 'browser' when only localStorage is left. */
+  storage: Storage;
   /** 'memory': nowhere to keep it (no server and no browser storage); it lasts until the page closes. */
   saveState: 'saved' | 'saving' | 'error' | 'memory';
   selection: Selection;
@@ -42,7 +43,8 @@ interface State extends Studio {
   past: Snapshot[];
   future: Snapshot[];
 
-  load(studio: Studio, storage: 'server' | 'browser'): void;
+  load(studio: Studio, storage: Storage): void;
+  setFirmware(patches: { id: string; firmware: Firmware }[]): void;
   replace(studio: Studio): void;
   addDevice(d: Omit<Device, 'id' | 'x' | 'y'> & { x?: number; y?: number }): string;
   updateDevice(id: string, patch: Partial<Device>, coalesce?: string): void;
@@ -137,6 +139,10 @@ export const useStudio = create<State>((set, get) => {
     },
     updateDevice: (id, patch, coalesce) => {
       change((b) => ({ ...b, devices: b.devices.map((d) => (d.id === id ? { ...d, ...patch } : d)) }), coalesce && `${id}:${coalesce}`);
+    },
+    setFirmware: (patches) => {
+      const by = new Map(patches.map((p) => [p.id, p.firmware]));
+      if (by.size) change((b) => ({ ...b, devices: b.devices.map((d) => (by.has(d.id) ? { ...d, firmware: by.get(d.id)! } : d)) }));
     },
     moveDevices: (moves) => {
       const by = new Map(moves.map((m) => [m.id, m]));

@@ -7,6 +7,7 @@ import { describe, trace } from '../model/trace';
 import { isFixed } from '../model/validate';
 import { Channels, Choices, Group, PortsEditor, Row, Sources, Stepper, Swatches } from './controls';
 import { FirmwareBlock } from './FirmwareView';
+import { FindJacks } from './FindJacks';
 
 export function Inspector() {
   const sel = useStudio((s) => s.selection);
@@ -76,6 +77,7 @@ function DeviceInspector({ d }: { d: Device }) {
         <FirmwareBlock d={d} />
       </Group>
       <Group name="Jacks" tint={KIND_TINT.audio} count={d.ports.length}>
+        <FindJacks d={d} />
         <PortsEditor ports={d.ports} onChange={(ports) => setPorts(d.id, ports, 'ports')} />
         {d.specSources?.length ? (
           <>

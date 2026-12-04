@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { newBay, newDevice, useStudio } from '../model/store';
 import { CATEGORY_TINT } from '../model/colors';
 import { CATEGORIES, type Category, type NormalMode, type Port } from '../model/types';
-import { NO_LOOKUPS, lookupSpec, toPorts, type LookupResult } from '../api';
+import { FROM_MEMORY, NO_LOOKUPS, lookupSpec, toPorts, useLookups, type LookupResult } from '../api';
 import { Choices, Group, PortsEditor, Row, Sources, Stepper } from './controls';
 
 type Draft = { ports: Port[]; result?: LookupResult };
@@ -18,7 +18,8 @@ export function AddGear() {
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const { addDevice, say } = useStudio.getState();
-  const offline = useStudio((s) => s.storage === 'browser');
+  const lookups = useLookups();
+  const offline = lookups === 'none';
   const tint = CATEGORY_TINT[category];
 
   const lookUp = async () => {
@@ -115,7 +116,7 @@ export function AddGear() {
             </button>
           </div>
           {offline && <p className="note">{NO_LOOKUPS}</p>}
-          {busy && <p className="note">Reading the maker's spec page and manual. This can take a minute.</p>}
+          {busy && <p className="note">{lookups === 'memory' ? 'Asking Claude. This can take a minute.' : "Reading the maker's spec page and manual. This can take a minute."}</p>}
           {error && <p className="note warn">{error}</p>}
         </Group>
       )}
@@ -127,6 +128,7 @@ export function AddGear() {
               Found {draft.result.maker} {draft.result.model}. Correct anything that is wrong before it goes on the canvas.
             </p>
           )}
+          {draft.result?.found && draft.result.via === 'memory' && <p className="note warn">{FROM_MEMORY}</p>}
           {draft.result?.note && <p className="note">{draft.result.note}</p>}
           <PortsEditor ports={draft.ports} onChange={(ports) => setDraft({ ...draft, ports })} />
           {draft.result?.sources.length ? (

@@ -1,7 +1,7 @@
 import { useStudio } from '../model/store';
 import { FIRMWARE_WORDS, firmwareState, needsUpdate, watched } from '../model/firmware';
 import type { Device } from '../model/types';
-import { NO_LOOKUPS, checkAllFirmware, checkFirmware, useChecks } from '../api';
+import { NO_LOOKUPS, checkAllFirmware, checkFirmware, hasWeekly, setWeekly, useChecks, useFirmwareRoute, usePage } from '../api';
 import { Choices, Group, Row } from './controls';
 
 const when = (iso?: string) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
@@ -11,7 +11,7 @@ export function FirmwareBlock({ d }: { d: Device }) {
   const busy = useChecks((s) => !!s.busy[d.id]);
   const error = useChecks((s) => s.error);
   const { updateDevice } = useStudio.getState();
-  const offline = useStudio((s) => s.storage === 'browser');
+  const offline = useFirmwareRoute() === 'none';
   const f = d.firmware;
   const state = firmwareState(f);
   return (
@@ -30,7 +30,7 @@ export function FirmwareBlock({ d }: { d: Device }) {
       {f.note && <p className="note">{f.note}</p>}
       {state === 'check' && <p className="note">{f.installed ? 'These two versions cannot be compared automatically.' : 'Type the installed version above to compare.'}</p>}
       <div className="chips-row">
-        <button className="chip" disabled={busy || offline || !(d.model || d.maker)} title={offline ? NO_LOOKUPS : undefined} onClick={() => checkFirmware(d.id)}>
+        <button className="chip" disabled={busy || offline || !(d.model || d.maker || d.name)} title={offline ? NO_LOOKUPS : undefined} onClick={() => checkFirmware(d.id)}>
           {busy ? 'Checking…' : 'Check firmware'}
         </button>
         {f.url?.startsWith('https://') && (
@@ -51,7 +51,10 @@ export function FirmwareView() {
   const error = useChecks((s) => s.error);
   const anyBusy = Object.values(busy).some(Boolean);
   const { select, fly, updateDevice } = useStudio.getState();
-  const offline = useStudio((s) => s.storage === 'browser');
+  const route = useFirmwareRoute();
+  const offline = route === 'none';
+  const weekly = usePage((s) => s.weekly);
+  const weeklyBusy = usePage((s) => s.weeklyBusy);
   const updates = devices.filter(needsUpdate);
   const picked = devices.filter(watched);
   return (
@@ -63,6 +66,13 @@ export function FirmwareView() {
         </button>
       </div>
       {offline && <p className="note">{NO_LOOKUPS}</p>}
+      {route === 'cloud' && <p className="note">A check here runs as a Claude session in the cloud, which searches the web and sends back what it finds. It takes a minute or two and counts against your Claude usage.</p>}
+      {route === 'memory' && <p className="note warn">Checks here come from Claude's memory, which may be out of date. Confirm on the maker's site before updating.</p>}
+      {route === 'cloud' && hasWeekly() && (
+        <Row label="Check every week">
+          <Choices label="Check every week" value={weekly ? 'on' : 'off'} options={[['on', weeklyBusy && !weekly ? '…' : 'Yes'], ['off', weeklyBusy && weekly ? '…' : 'No']]} onChange={(v) => setWeekly(v === 'on')} />
+        </Row>
+      )}
       {error && !anyBusy && <p className="note warn">{error}</p>}
       <Group name="Gear" tint="var(--ctl-lfo)" count={updates.length ? `${updates.length} to update` : devices.length}>
         {!devices.length && <p className="note">No gear yet.</p>}
