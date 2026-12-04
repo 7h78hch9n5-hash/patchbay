@@ -242,6 +242,11 @@ a:hover { text-decoration-color: var(--ctl-ink); }
 .empty { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; color: var(--ctl-dim); text-align: center; line-height: 1.6; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* The bar stops short of the panel, and scrolls sideways within what is left. */
+@media (min-width: 820px) {
+  .bar { max-width: calc(100% - 24px - var(--ctl-rail-w) - 20px); }
+  .sheet-open .bar { max-width: calc(100% - 24px - var(--ctl-rail-w) - var(--ctl-panel-w) - 20px); }
+}
 /* A finger needs more to aim at than an 11px dot. */
 @media (pointer: coarse) {
   .react-flow__handle.jack::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; }

@@ -11,6 +11,7 @@ const typing = (e: KeyboardEvent) => {
 
 export function App() {
   const toast = useStudio((s) => s.toast);
+  const sheetOpen = useStudio((s) => s.sheetOpen);
   const empty = useStudio((s) => s.loaded && s.devices.length === 0);
 
   useEffect(() => {
@@ -42,7 +43,7 @@ export function App() {
   }, []);
 
   return (
-    <div className="app">
+    <div className={`app ${sheetOpen ? 'sheet-open' : ''}`}>
       <Canvas />
       {empty && (
         <div className="empty">
