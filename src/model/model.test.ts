@@ -1,0 +1,169 @@
+import { describe, expect, it } from 'vitest';
+import type { Cable, Device, NormalMode, Studio } from './types';
+import { bayPorts, parseBayPort } from './patchbay';
+import { trace } from './trace';
+import { canConnect, isFixed, pruneCables } from './validate';
+import { channelTable, midiChains } from './midi';
+import { firmwareState, parseVersion } from './firmware';
+
+const gear = (id: string, extra: Partial<Device> = {}): Device => ({
+  id,
+  category: 'synth',
+  maker: '',
+  model: '',
+  name: id,
+  x: 0,
+  y: 0,
+  ports: [
+    { id: 'out', name: 'Out', kind: 'audio', dir: 'out' },
+    { id: 'in', name: 'In', kind: 'audio', dir: 'in' },
+    { id: 'mout', name: 'MIDI out', kind: 'midi', dir: 'out' },
+    { id: 'min', name: 'MIDI in', kind: 'midi', dir: 'in' },
+    { id: 'mthru', name: 'MIDI thru', kind: 'midi', dir: 'thru' },
+  ],
+  midi: { rx: [], tx: [] },
+  firmware: {},
+  ...extra,
+});
+const bay = (id: string, mode: NormalMode, channels = 4): Device => ({
+  ...gear(id),
+  category: 'patchbay',
+  ports: [],
+  bay: { channels, normals: Array.from({ length: channels }, () => mode) },
+});
+const cable = (id: string, a: string, b: string): Cable => {
+  const [ad, ap] = a.split(':');
+  const [bd, bp] = b.split(':');
+  return { id, from: { device: ad, port: ap }, to: { device: bd, port: bp }, kind: 'audio' };
+};
+const studio = (devices: Device[], cables: Cable[]): Studio => ({ version: 1, devices, cables });
+const ends = (s: Studio, at: string) => {
+  const [device, port] = at.split(':');
+  return trace(s, { device, port })
+    .ends.map((e) => `${e.device}:${e.port}`)
+    .sort();
+};
+
+describe('patch bay ports', () => {
+  it('makes four jacks a channel', () => {
+    expect(bayPorts(24)).toHaveLength(96);
+    expect(parseBayPort('b-r-12')).toEqual({ row: 'b', side: 'r', n: 12 });
+    expect(parseBayPort('out')).toBeNull();
+  });
+});
+
+describe('trace', () => {
+  // synth out → top rear 1; bottom rear 1 → mixer in
+  const wired = (mode: NormalMode, extra: Cable[] = [], more: Device[] = []) =>
+    studio([gear('synth'), gear('mixer'), bay('pb', mode), ...more], [cable('c1', 'synth:out', 'pb:t-r-1'), cable('c2', 'pb:b-r-1', 'mixer:in'), ...extra]);
+
+  it('normalled: the top rear feeds the bottom rear while nothing is patched', () => {
+    expect(ends(wired('normal'), 'synth:out')).toEqual(['mixer:in', 'synth:out']);
+    expect(ends(wired('half'), 'synth:out')).toEqual(['mixer:in', 'synth:out']);
+  });
+
+  it('thru: top and bottom never meet', () => {
+    expect(ends(wired('thru'), 'synth:out')).toEqual(['synth:out']);
+  });
+
+  it('half-normalled: a plug in the top front listens in without breaking the normal', () => {
+    const s = wired('half', [cable('p', 'pb:t-f-1', 'fx:in')], [gear('fx')]);
+    expect(ends(s, 'synth:out')).toEqual(['fx:in', 'mixer:in', 'synth:out']);
+  });
+
+  it('normalled: a plug in the top front breaks the normal', () => {
+    const s = wired('normal', [cable('p', 'pb:t-f-1', 'fx:in')], [gear('fx')]);
+    expect(ends(s, 'synth:out')).toEqual(['fx:in', 'synth:out']);
+    expect(ends(s, 'mixer:in')).toEqual(['mixer:in']);
+  });
+
+  it('a plug in the bottom front breaks the normal in both modes', () => {
+    for (const mode of ['normal', 'half'] as const) {
+      const s = wired(mode, [cable('p', 'fx:out', 'pb:b-f-1')], [gear('fx')]);
+      expect(ends(s, 'mixer:in')).toEqual(['fx:out', 'mixer:in']);
+      expect(ends(s, 'synth:out')).toEqual(['synth:out']);
+    }
+  });
+
+  it('follows a patch across two bays', () => {
+    const s = studio(
+      [gear('synth'), gear('fx'), bay('a', 'thru'), bay('b', 'thru')],
+      [cable('1', 'synth:out', 'a:t-r-2'), cable('2', 'a:t-f-2', 'b:b-f-3'), cable('3', 'b:b-r-3', 'fx:in')],
+    );
+    const t = trace(s, { device: 'a', port: 't-f-2' });
+    expect([...t.cables].sort()).toEqual(['1', '2', '3']);
+    expect(t.ends.map((e) => e.device).sort()).toEqual(['fx', 'synth']);
+  });
+
+  it('stops at gear', () => {
+    const s = studio([gear('a'), gear('b'), gear('c')], [cable('1', 'a:out', 'b:in'), cable('2', 'b:out', 'c:in')]);
+    expect(ends(s, 'a:out')).toEqual(['a:out', 'b:in']);
+  });
+});
+
+describe('canConnect', () => {
+  const s = studio([gear('a'), gear('b'), bay('pb', 'half')], [cable('x', 'a:out', 'pb:t-r-1')]);
+  const ref = (k: string) => ({ device: k.split(':')[0], port: k.split(':')[1] });
+  const why = (a: string, b: string) => {
+    const v = canConnect(s, ref(a), ref(b));
+    return v.ok ? 'ok' : v.why;
+  };
+
+  it('accepts an output into an input, either way round', () => {
+    expect(why('b:out', 'a:in')).toBe('ok');
+    expect(why('a:in', 'b:out')).toBe('ok');
+  });
+  it('refuses two outputs, two inputs, and a thru into an output', () => {
+    expect(why('b:out', 'b:mout')).not.toBe('ok');
+    expect(why('a:in', 'b:in')).toMatch(/inputs/);
+    expect(why('a:mthru', 'b:mout')).toMatch(/outputs/);
+  });
+  it('refuses MIDI into audio and MIDI into a bay', () => {
+    expect(why('a:mout', 'b:in')).toMatch(/MIDI/);
+    expect(why('a:mout', 'pb:t-f-2')).toMatch(/patch bay/);
+  });
+  it('refuses a jack that is taken, and a cable to itself', () => {
+    expect(why('b:out', 'pb:t-r-1')).toMatch(/already/);
+    expect(why('b:out', 'b:out')).not.toBe('ok');
+  });
+  it('names the kind from the gear end', () => {
+    expect(canConnect(s, ref('a:mout'), ref('b:min'))).toEqual({ ok: true, kind: 'midi' });
+    expect(canConnect(s, ref('pb:t-f-3'), ref('pb:b-f-4'))).toEqual({ ok: true, kind: 'audio' });
+  });
+  it('tells fixed wiring from patch cables, and prunes cables whose jacks are gone', () => {
+    expect(isFixed(cable('1', 'a:out', 'pb:t-r-1'))).toBe(true);
+    expect(isFixed(cable('1', 'pb:t-f-1', 'pb:b-f-2'))).toBe(false);
+    expect(pruneCables([gear('a'), bay('pb', 'half', 2)], [cable('1', 'a:out', 'pb:t-r-1'), cable('2', 'a:in', 'pb:b-r-3'), cable('3', 'a:out', 'gone:in')]).map((c) => c.id)).toEqual(['1']);
+  });
+});
+
+describe('midi', () => {
+  it('flags a channel two devices listen on', () => {
+    const t = channelTable([gear('a', { midi: { rx: [1, 2], tx: [] } }), gear('b', { midi: { rx: [2], tx: [10] } })]);
+    expect(t[0].shared).toBe(false);
+    expect(t[1].shared).toBe(true);
+    expect(t[9].tx.map((d) => d.id)).toEqual(['b']);
+  });
+  it('reads the chain from the cables, whichever way they were drawn', () => {
+    const m = (id: string, a: string, b: string): Cable => ({ ...cable(id, a, b), kind: 'midi' });
+    const s = studio([gear('keys'), gear('synth'), gear('box')], [m('1', 'synth:min', 'keys:mout'), m('2', 'synth:mthru', 'box:min')]);
+    expect(midiChains(s).map((c) => c.map((d) => d.id))).toEqual([['keys', 'synth', 'box']]);
+  });
+});
+
+describe('firmware', () => {
+  it('parses and compares', () => {
+    expect(parseVersion('v1.32b')).toEqual([1, 32]);
+    expect(parseVersion('unknown')).toBeNull();
+    expect(firmwareState({})).toBe('unknown');
+    expect(firmwareState({ installed: '1.9', latest: '1.10' })).toBe('update');
+    expect(firmwareState({ installed: 'OS 2.0.1', latest: 'v2.0.1' })).toBe('check');
+    expect(firmwareState({ installed: 'v2.0.1', latest: '2.0.1' })).toBe('current');
+    expect(firmwareState({ installed: '2.1', latest: '2.0.1' })).toBe('current');
+  });
+  it('never says up to date when it cannot tell', () => {
+    expect(firmwareState({ latest: '1.2' })).toBe('check');
+    expect(firmwareState({ installed: 'the blue one', latest: '1.2' })).toBe('check');
+    expect(firmwareState({ installed: '1.2b', latest: '1.2' })).toBe('check');
+  });
+});

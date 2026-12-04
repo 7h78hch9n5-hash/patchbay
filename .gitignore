@@ -1,0 +1,6 @@
+node_modules
+dist
+.env
+data/studio.json
+data/spec-cache.json
+*.log

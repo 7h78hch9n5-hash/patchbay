@@ -1,0 +1,376 @@
+{
+ "version": 1,
+ "devices": [
+  {
+   "id": "keys",
+   "category": "controller",
+   "maker": "",
+   "model": "",
+   "name": "Keyboard",
+   "x": 0,
+   "y": 0,
+   "ports": [
+    {
+     "id": "mout",
+     "name": "MIDI Out",
+     "kind": "midi",
+     "dir": "out",
+     "connector": "DIN-5"
+    },
+    {
+     "id": "usb",
+     "name": "USB",
+     "kind": "usb",
+     "dir": "both",
+     "connector": "USB-B"
+    }
+   ],
+   "midi": {
+    "rx": [],
+    "tx": [
+     1
+    ]
+   },
+   "firmware": {}
+  },
+  {
+   "id": "poly",
+   "category": "synth",
+   "maker": "",
+   "model": "",
+   "name": "Poly synth",
+   "x": 336,
+   "y": 0,
+   "ports": [
+    {
+     "id": "in",
+     "name": "Audio In",
+     "kind": "audio",
+     "dir": "in",
+     "connector": "1/4\" TS"
+    },
+    {
+     "id": "outl",
+     "name": "Output L",
+     "kind": "audio",
+     "dir": "out",
+     "connector": "1/4\" TS"
+    },
+    {
+     "id": "outr",
+     "name": "Output R",
+     "kind": "audio",
+     "dir": "out",
+     "connector": "1/4\" TS"
+    },
+    {
+     "id": "min",
+     "name": "MIDI In",
+     "kind": "midi",
+     "dir": "in",
+     "connector": "DIN-5"
+    },
+    {
+     "id": "mout",
+     "name": "MIDI Out",
+     "kind": "midi",
+     "dir": "out",
+     "connector": "DIN-5"
+    },
+    {
+     "id": "mthru",
+     "name": "MIDI Thru",
+     "kind": "midi",
+     "dir": "thru",
+     "connector": "DIN-5"
+    }
+   ],
+   "midi": {
+    "rx": [
+     1
+    ],
+    "tx": [
+     1
+    ]
+   },
+   "firmware": {}
+  },
+  {
+   "id": "box",
+   "category": "groovebox",
+   "maker": "",
+   "model": "",
+   "name": "Groovebox",
+   "x": 672,
+   "y": 0,
+   "ports": [
+    {
+     "id": "outl",
+     "name": "Output L",
+     "kind": "audio",
+     "dir": "out",
+     "connector": "1/4\" TS"
+    },
+    {
+     "id": "outr",
+     "name": "Output R",
+     "kind": "audio",
+     "dir": "out",
+     "connector": "1/4\" TS"
+    },
+    {
+     "id": "min",
+     "name": "MIDI In",
+     "kind": "midi",
+     "dir": "in",
+     "connector": "DIN-5"
+    },
+    {
+     "id": "mout",
+     "name": "MIDI Out",
+     "kind": "midi",
+     "dir": "out",
+     "connector": "DIN-5"
+    }
+   ],
+   "midi": {
+    "rx": [
+     10
+    ],
+    "tx": [
+     10
+    ]
+   },
+   "firmware": {}
+  },
+  {
+   "id": "delay",
+   "category": "fx",
+   "maker": "",
+   "model": "",
+   "name": "Delay",
+   "x": 1008,
+   "y": 0,
+   "ports": [
+    {
+     "id": "inl",
+     "name": "Input L",
+     "kind": "audio",
+     "dir": "in",
+     "connector": "1/4\" TS"
+    },
+    {
+     "id": "inr",
+     "name": "Input R",
+     "kind": "audio",
+     "dir": "in",
+     "connector": "1/4\" TS"
+    },
+    {
+     "id": "outl",
+     "name": "Output L",
+     "kind": "audio",
+     "dir": "out",
+     "connector": "1/4\" TS"
+    },
+    {
+     "id": "outr",
+     "name": "Output R",
+     "kind": "audio",
+     "dir": "out",
+     "connector": "1/4\" TS"
+    }
+   ],
+   "midi": {
+    "rx": [],
+    "tx": []
+   },
+   "firmware": {}
+  },
+  {
+   "id": "baya",
+   "category": "patchbay",
+   "maker": "",
+   "model": "",
+   "name": "Bay A",
+   "x": 240,
+   "y": 416,
+   "ports": [],
+   "midi": {
+    "rx": [],
+    "tx": []
+   },
+   "firmware": {},
+   "bay": {
+    "channels": 16,
+    "normals": [
+     "half",
+     "half",
+     "half",
+     "half",
+     "half",
+     "half",
+     "half",
+     "half",
+     "half",
+     "half",
+     "half",
+     "half",
+     "half",
+     "half",
+     "half",
+     "half"
+    ]
+   }
+  }
+ ],
+ "cables": [
+  {
+   "id": "m1",
+   "from": {
+    "device": "keys",
+    "port": "mout"
+   },
+   "to": {
+    "device": "poly",
+    "port": "min"
+   },
+   "kind": "midi"
+  },
+  {
+   "id": "m2",
+   "from": {
+    "device": "poly",
+    "port": "mthru"
+   },
+   "to": {
+    "device": "box",
+    "port": "min"
+   },
+   "kind": "midi"
+  },
+  {
+   "id": "w1",
+   "from": {
+    "device": "poly",
+    "port": "outl"
+   },
+   "to": {
+    "device": "baya",
+    "port": "t-r-1"
+   },
+   "kind": "audio"
+  },
+  {
+   "id": "w2",
+   "from": {
+    "device": "poly",
+    "port": "outr"
+   },
+   "to": {
+    "device": "baya",
+    "port": "t-r-2"
+   },
+   "kind": "audio"
+  },
+  {
+   "id": "w3",
+   "from": {
+    "device": "box",
+    "port": "outl"
+   },
+   "to": {
+    "device": "baya",
+    "port": "t-r-3"
+   },
+   "kind": "audio"
+  },
+  {
+   "id": "w4",
+   "from": {
+    "device": "box",
+    "port": "outr"
+   },
+   "to": {
+    "device": "baya",
+    "port": "t-r-4"
+   },
+   "kind": "audio"
+  },
+  {
+   "id": "w5",
+   "from": {
+    "device": "delay",
+    "port": "outl"
+   },
+   "to": {
+    "device": "baya",
+    "port": "t-r-5"
+   },
+   "kind": "audio"
+  },
+  {
+   "id": "w6",
+   "from": {
+    "device": "delay",
+    "port": "outr"
+   },
+   "to": {
+    "device": "baya",
+    "port": "t-r-6"
+   },
+   "kind": "audio"
+  },
+  {
+   "id": "w7",
+   "from": {
+    "device": "baya",
+    "port": "b-r-5"
+   },
+   "to": {
+    "device": "delay",
+    "port": "inl"
+   },
+   "kind": "audio"
+  },
+  {
+   "id": "w8",
+   "from": {
+    "device": "baya",
+    "port": "b-r-6"
+   },
+   "to": {
+    "device": "delay",
+    "port": "inr"
+   },
+   "kind": "audio"
+  },
+  {
+   "id": "p1",
+   "from": {
+    "device": "baya",
+    "port": "t-f-1"
+   },
+   "to": {
+    "device": "baya",
+    "port": "b-f-5"
+   },
+   "kind": "audio",
+   "color": "#f0a8a0",
+   "label": "Synth into delay"
+  },
+  {
+   "id": "p2",
+   "from": {
+    "device": "baya",
+    "port": "t-f-2"
+   },
+   "to": {
+    "device": "baya",
+    "port": "b-f-6"
+   },
+   "kind": "audio",
+   "color": "#f0a8a0"
+  }
+ ]
+}

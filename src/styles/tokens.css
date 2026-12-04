@@ -1,0 +1,42 @@
+/* Confluence design system, quiet look: project/tokens.json as CSS variables. Dark only. */
+:root {
+  --ctl-ink: #ffffff;
+  --ctl-dim: #969696;
+  --ctl-line: rgba(255, 255, 255, 0.08);
+  --ctl-sheet: #161719;
+  --ctl-ground: #444444;
+  --ctl-accent: #ffffff;
+  --ctl-on-accent: #1d1d1f;
+  --ctl-band: rgba(255, 173, 102, 0.14);
+  --ctl-section: rgba(255, 255, 255, 0.045);
+  --ctl-track: #444444;
+  --ctl-lfo: #ffad66;
+  --ctl-rec: #e2453a;
+  --ctl-bar: #1d1d1f;
+  --ctl-tint-1: #a3d2e3;
+  --ctl-tint-2: #c4b5ea;
+  --ctl-tint-3: #f0a8a0;
+  --ctl-tint-4: #dccb9f;
+  --ctl-tint-5: #f0d88e;
+  --ctl-tint-6: #abb9e6;
+  --ctl-tint-7: #e6b3c6;
+  --ctl-tint-8: #9fd8b8;
+  --ctl-tint-9: #9fc5e8;
+  --ctl-tint-10: #cdb89a;
+
+  --ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+
+  --ctl-pad: 16px;
+  --ctl-gap: 6px;
+  --ctl-row-gap: 10px;
+  --ctl-panel-w: 392px;
+  --ctl-rail-w: 48px;
+
+  --ctl-r-bar: 16px;
+  --ctl-r-band: 7px;
+  --ctl-r-panel: 22px;
+
+  /* This app's own: the ground behind the canvas, a step darker than the sheet so blocks read as sheets. */
+  --pb-ground: #0b0b0c;
+  --pb-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
