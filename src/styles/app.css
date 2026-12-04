@@ -26,46 +26,51 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .react-flow__node { cursor: grab; }
 .react-flow__node.dragging { cursor: grabbing; }
 
+/* A box is filled with its type's pastel; everything on it is dark ink. */
 .block {
-  background: var(--ctl-sheet);
+  --ink: #17181a;
+  --ink-2: rgba(23, 24, 26, 0.74);
+  --ink-3: rgba(23, 24, 26, 0.58);
+  background: var(--tint, var(--ctl-sheet));
+  color: var(--ink);
   border-radius: 14px;
   box-shadow: var(--pb-shadow);
   transition: box-shadow 160ms;
 }
-.react-flow__node.selected .block { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.55), var(--pb-shadow); }
+.react-flow__node.selected .block { box-shadow: 0 0 0 2px var(--ctl-ground-deep, #0b0b0c), 0 0 0 4px #fff, var(--pb-shadow); }
 .block-head { display: flex; align-items: center; gap: 8px; padding: 11px 14px 9px; }
-.block-head .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .block-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.block-sub { color: var(--ctl-dim); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-left: auto; padding-left: 8px; }
+.block-sub { color: var(--ink-3); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-left: auto; padding-left: 8px; }
 .fw-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ctl-lfo); flex: none; }
+.block .fw-dot { width: 9px; height: 9px; border: 2px solid var(--ink); }
 
 .device { width: 240px; padding-bottom: 8px; }
 .port-section { padding: 4px 0 2px; }
 .port-section-head {
   display: flex; gap: 6px; align-items: baseline; padding: 4px 14px 3px;
-  font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ctl-dim);
+  font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3);
 }
 .port-section-head .chips { margin-left: auto; letter-spacing: 0; text-transform: none; font-weight: 400; font-size: 10.5px; }
 .port-cols { display: grid; grid-template-columns: 1fr 1fr; }
 .port-col { display: flex; flex-direction: column; min-width: 0; }
-.port { position: relative; height: 20px; line-height: 20px; font-size: 11px; padding: 0 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #d6d6d6; }
+.port { position: relative; height: 20px; line-height: 20px; font-size: 11px; padding: 0 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); }
 .port-col.outs .port { text-align: right; }
-.device-empty { padding: 2px 14px 6px; font-size: 11px; color: var(--ctl-dim); }
+.device-empty { padding: 2px 14px 6px; font-size: 11px; color: var(--ink-3); }
 
 /* A jack: React Flow's handle, restyled. */
 .react-flow__handle.jack {
   position: absolute; top: 50%; left: 0; right: auto; bottom: auto;
   width: 11px; height: 11px; min-width: 0; min-height: 0;
   transform: translate(-50%, -50%);
-  border-radius: 50%; border: 2px solid var(--ctl-sheet);
+  border-radius: 50%; border: 2px solid #17181a;
   background: var(--jack, var(--ctl-track));
   cursor: crosshair;
   transition: transform 120ms, box-shadow 120ms;
 }
 .port-col.outs .react-flow__handle.jack { left: 100%; }
-.react-flow__handle.jack.unplugged { background: var(--ctl-track); box-shadow: inset 0 0 0 1.5px var(--jack); }
+.react-flow__handle.jack.unplugged { background: #17181a; box-shadow: inset 0 0 0 1.5px var(--jack); }
 .react-flow__handle.jack:hover, .react-flow__handle.jack.lit { transform: translate(-50%, -50%) scale(1.35); }
-.react-flow__handle.jack.lit { box-shadow: 0 0 0 2px var(--jack); background: var(--jack); }
+.react-flow__handle.jack.lit { box-shadow: 0 0 0 2px #fff; background: var(--jack); }
 /* The overflow on .port would clip a jack at the edge. */
 .port { overflow: visible; }
 .port > span { display: block; overflow: hidden; text-overflow: ellipsis; }
@@ -76,33 +81,33 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .bay-row { display: flex; }
 .bay-cell { width: var(--cell); flex: none; position: relative; display: flex; align-items: center; justify-content: center; }
 .bay-cell.gap { margin-left: 8px; }
-.bay-nums .bay-cell { height: 16px; font-size: 9.5px; color: var(--ctl-dim); }
+.bay-nums .bay-cell { height: 16px; font-size: 9.5px; color: var(--ink-3); }
 .bay-labels .bay-cell { height: 104px; padding: 4px 0; }
 .bay-labels.top .bay-cell { align-items: flex-end; }
 .bay-labels.bottom .bay-cell { align-items: flex-start; }
 .bay-label {
   writing-mode: vertical-rl; transform: rotate(180deg);
-  font-size: 9.5px; line-height: var(--cell); color: #cfcfcf;
+  font-size: 9.5px; line-height: var(--cell); color: var(--ink-2);
   max-height: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .bay-labels.bottom .bay-label { text-align: right; }
 .bay-jacks .bay-cell { height: 22px; }
 .bay-rear .bay-cell { height: 12px; }
 .bay .react-flow__handle.jack { left: 50%; }
-.bay .react-flow__handle.jack.front { width: 14px; height: 14px; --jack: var(--ctl-tint-10); }
-.bay .react-flow__handle.jack.rear { width: 9px; height: 9px; border-radius: 2px; --jack: #8a8a8a; }
+.bay .react-flow__handle.jack.front { width: 14px; height: 14px; --jack: #f4ecdf; }
+.bay .react-flow__handle.jack.rear { width: 9px; height: 9px; border-radius: 2px; --jack: #d9d9d9; }
 .bay-rear.top .react-flow__handle.jack { top: 0; }
 .bay-rear.bottom .react-flow__handle.jack { top: 100%; }
 .bay-normals .bay-cell { height: 16px; }
 .normal { width: 100%; height: 100%; position: relative; cursor: pointer; }
-.normal::before { content: ''; position: absolute; left: 50%; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ctl-tint-10); }
+.normal::before { content: ''; position: absolute; left: 50%; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ink); }
 .normal.normal::before { top: -1px; bottom: -1px; }
 .normal.half::before { top: 50%; bottom: -1px; }
-.normal.half::after { content: ''; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -3px 0 0 -2.5px; border-radius: 50%; background: var(--ctl-tint-10); }
+.normal.half::after { content: ''; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -3px 0 0 -2.5px; border-radius: 50%; background: var(--ink); }
 .normal.thru::before { display: none; }
-.normal.broken::before, .normal.broken::after { background: var(--ctl-track); }
-.normal:hover { background: var(--ctl-section); border-radius: 4px; }
-.bay-side { position: absolute; left: -2px; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: #6b6b6b; writing-mode: vertical-rl; transform: rotate(180deg); }
+.normal.broken::before, .normal.broken::after { background: rgba(23, 24, 26, 0.22); }
+.normal:hover { background: rgba(23, 24, 26, 0.12); border-radius: 4px; }
+.bay-side { position: absolute; left: -2px; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); writing-mode: vertical-rl; transform: rotate(180deg); }
 
 /* ---------- cables ---------- */
 .cable { fill: none; stroke-width: 3; stroke-linecap: round; transition: opacity 160ms; }

@@ -47,9 +47,8 @@ export const PatchBayNode = memo(function PatchBayNode({ id }: NodeProps) {
   );
 
   return (
-    <div className="block bay">
+    <div className="block bay" style={{ '--tint': CATEGORY_TINT.patchbay } as React.CSSProperties}>
       <div className="block-head">
-        <span className="dot" style={{ background: CATEGORY_TINT.patchbay }} />
         <span className="block-name">{d.name}</span>
         <span className="block-sub">{sub}</span>
       </div>

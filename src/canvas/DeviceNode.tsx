@@ -22,9 +22,8 @@ export const DeviceNode = memo(function DeviceNode({ id }: NodeProps) {
   );
 
   return (
-    <div className="block device">
+    <div className="block device" style={{ '--tint': CATEGORY_TINT[d.category] } as React.CSSProperties}>
       <div className="block-head">
-        <span className="dot" style={{ background: CATEGORY_TINT[d.category] }} />
         <span className="block-name">{d.name}</span>
         {update && <span className="fw-dot" title={`Firmware ${d.firmware.latest} is available`} />}
         {sub && sub !== d.name && <span className="block-sub">{sub}</span>}
