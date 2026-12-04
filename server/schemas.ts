@@ -73,7 +73,7 @@ export const StudioFile = z.object({
   devices: z.array(
     z.object({
       id: z.string(),
-      category: z.enum(['patchbay', 'synth', 'fx', 'groovebox', 'instrument', 'controller']),
+      category: z.enum(['patchbay', 'mixer', 'interface', 'synth', 'fx', 'groovebox', 'instrument', 'controller']),
       maker: z.string(),
       model: z.string(),
       name: z.string(),

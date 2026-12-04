@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { newBay, newDevice, useStudio } from '../model/store';
 import { CATEGORY_TINT } from '../model/colors';
 import { CATEGORIES, type Category, type NormalMode, type Port } from '../model/types';
-import { lookupSpec, toPorts, type LookupResult } from '../api';
+import { NO_LOOKUPS, lookupSpec, toPorts, type LookupResult } from '../api';
 import { Choices, Group, PortsEditor, Row, Sources, Stepper } from './controls';
 
 type Draft = { ports: Port[]; result?: LookupResult };
@@ -18,6 +18,7 @@ export function AddGear() {
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const { addDevice, say } = useStudio.getState();
+  const offline = useStudio((s) => s.storage === 'browser');
   const tint = CATEGORY_TINT[category];
 
   const lookUp = async () => {
@@ -103,16 +104,17 @@ export function AddGear() {
             <input className="field" value={maker} placeholder="Korg" onChange={(e) => setMaker(e.target.value)} />
           </Row>
           <Row label="Model">
-            <input className="field" value={model} placeholder="Minilogue XD" onChange={(e) => setModel(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && model.trim() && !busy && lookUp()} />
+            <input className="field" value={model} placeholder="Minilogue XD" onChange={(e) => setModel(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && model.trim() && !busy && !offline && lookUp()} />
           </Row>
           <div className="chips-row">
-            <button className="chip chosen" disabled={busy || !model.trim()} onClick={lookUp}>
+            <button className="chip chosen" disabled={busy || offline || !model.trim()} onClick={lookUp}>
               {busy ? 'Looking up…' : 'Look up its jacks'}
             </button>
             <button className="chip" disabled={busy || !(model.trim() || maker.trim())} onClick={() => setDraft({ ports: [] })}>
               Enter by hand
             </button>
           </div>
+          {offline && <p className="note">{NO_LOOKUPS}</p>}
           {busy && <p className="note">Reading the maker's spec page and manual. This can take a minute.</p>}
           {error && <p className="note warn">{error}</p>}
         </Group>

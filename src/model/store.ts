@@ -6,6 +6,8 @@ import { indexStudio, trace, type Trace } from './trace';
 import { nextNormal } from './patchbay';
 
 export const GRID = 16;
+/** Under 820px the panel is a bottom sheet and starts closed. */
+export const narrow = () => typeof window !== 'undefined' && window.innerWidth < 820;
 export const snap = (v: number) => Math.round(v / GRID) * GRID;
 
 export type Section = 'inspector' | 'add' | 'gear' | 'midi' | 'patch' | 'firmware' | 'search';
@@ -21,7 +23,8 @@ interface State extends Studio {
   loaded: boolean;
   /** 'server', or 'browser' when the server could not be reached and the studio lives in localStorage. */
   storage: 'server' | 'browser';
-  saveState: 'saved' | 'saving' | 'error';
+  /** 'memory': nowhere to keep it (no server and no browser storage); it lasts until the page closes. */
+  saveState: 'saved' | 'saving' | 'error' | 'memory';
   selection: Selection;
   hover: PortRef | null;
   trace: Trace | null;
@@ -102,7 +105,7 @@ export const useStudio = create<State>((set, get) => {
     trace: null,
     layers: { audio: true, midi: true, usb: true, cv: true, other: true, fixed: true },
     section: 'gear',
-    sheetOpen: true,
+    sheetOpen: !narrow(),
     flyTo: null,
     toast: null,
     past: [],
@@ -120,7 +123,7 @@ export const useStudio = create<State>((set, get) => {
       // Below everything already there, so a new block never lands on top of another.
       const y = d.y ?? snap(Math.max(0, ...s.devices.map((x) => x.y + 220)));
       change((b) => ({ ...b, devices: [...b.devices, { ...d, id, x: snap(d.x ?? 0), y }] }));
-      set({ selection: { type: 'device', id }, flyTo: id, section: 'inspector', sheetOpen: true });
+      set({ selection: { type: 'device', id }, flyTo: id, section: 'inspector' });
       return id;
     },
     updateDevice: (id, patch, coalesce) => {
@@ -191,7 +194,7 @@ export const useStudio = create<State>((set, get) => {
     select: (selection) => {
       const s = get();
       if (s.selection?.id === selection?.id && s.selection?.type === selection?.type) return;
-      set({ selection, trace: retrace(s, s.hover, selection), ...(selection ? { section: 'inspector' as const, sheetOpen: true } : {}) });
+      set({ selection, trace: retrace(s, s.hover, selection), ...(selection ? { section: 'inspector' as const, ...(narrow() ? {} : { sheetOpen: true }) } : {}) });
     },
     setHover: (hover) => {
       const s = get();

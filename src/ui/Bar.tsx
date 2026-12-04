@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { useReactFlow } from '@xyflow/react';
 import { useStudio, type Layers } from '../model/store';
 import { KIND_TINT } from '../model/colors';
-import { checkAllFirmware, exportStudio, importStudio, useChecks } from '../api';
+import { NO_LOOKUPS, checkAllFirmware, exportStudio, importStudio, useChecks } from '../api';
 import { fitStudio } from '../canvas/Canvas';
 
 const LAYERS: { k: keyof Layers; name: string; tint: string }[] = [
@@ -26,13 +26,13 @@ export function Bar() {
   const checking = useChecks((s) => Object.values(s.busy).some(Boolean));
   const s = useStudio.getState;
 
-  const status = saveState === 'error' ? 'Not saved' : `${gear} gear · ${cables} ${cables === 1 ? 'cable' : 'cables'}`;
+  const status = saveState === 'error' ? 'Not saved' : saveState === 'memory' ? 'Not kept: use Export' : `${gear} gear · ${cables} ${cables === 1 ? 'cable' : 'cables'}`;
   return (
     <div className="bar" role="toolbar" aria-label="Studio actions">
       <span
         className="status num"
-        style={saveState === 'error' ? { color: 'var(--ctl-lfo)' } : undefined}
-        title={saveState === 'error' ? 'The last change could not be saved. Is the server still running?' : storage === 'browser' ? 'No server: saved in this browser only' : 'Saved to data/studio.json'}
+        style={saveState === 'error' || saveState === 'memory' ? { color: 'var(--ctl-lfo)' } : undefined}
+        title={saveState === 'memory' ? 'This browser gave the page nowhere to keep the studio. Export it before closing.' : saveState === 'error' ? 'The last change could not be saved. Is the server still running?' : storage === 'browser' ? 'No server: saved in this browser only' : 'Saved to data/studio.json'}
       >
         {status}
       </span>
@@ -54,7 +54,8 @@ export function Bar() {
       </button>
       <span className="divider" />
       <button
-        disabled={checking || gear === 0}
+        disabled={checking || gear === 0 || storage === 'browser'}
+        title={storage === 'browser' ? NO_LOOKUPS : undefined}
         onClick={() => {
           s().setSection('firmware');
           checkAllFirmware();

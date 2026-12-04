@@ -222,6 +222,64 @@
      "half"
     ]
    }
+  },
+  {
+   "id": "mix",
+   "category": "mixer",
+   "maker": "",
+   "model": "",
+   "name": "Mixer",
+   "x": 864,
+   "y": 448,
+   "ports": [
+    {
+     "id": "in1",
+     "name": "Line In 1",
+     "kind": "audio",
+     "dir": "in",
+     "connector": "1/4\" TRS"
+    },
+    {
+     "id": "in2",
+     "name": "Line In 2",
+     "kind": "audio",
+     "dir": "in",
+     "connector": "1/4\" TRS"
+    },
+    {
+     "id": "in3",
+     "name": "Line In 3",
+     "kind": "audio",
+     "dir": "in",
+     "connector": "1/4\" TRS"
+    },
+    {
+     "id": "in4",
+     "name": "Line In 4",
+     "kind": "audio",
+     "dir": "in",
+     "connector": "1/4\" TRS"
+    },
+    {
+     "id": "mainl",
+     "name": "Main Out L",
+     "kind": "audio",
+     "dir": "out",
+     "connector": "1/4\" TRS"
+    },
+    {
+     "id": "mainr",
+     "name": "Main Out R",
+     "kind": "audio",
+     "dir": "out",
+     "connector": "1/4\" TRS"
+    }
+   ],
+   "midi": {
+    "rx": [],
+    "tx": []
+   },
+   "firmware": {}
   }
  ],
  "cables": [
@@ -371,6 +429,54 @@
    },
    "kind": "audio",
    "color": "#f0a8a0"
+  },
+  {
+   "id": "x1",
+   "from": {
+    "device": "baya",
+    "port": "b-r-1"
+   },
+   "to": {
+    "device": "mix",
+    "port": "in1"
+   },
+   "kind": "audio"
+  },
+  {
+   "id": "x2",
+   "from": {
+    "device": "baya",
+    "port": "b-r-2"
+   },
+   "to": {
+    "device": "mix",
+    "port": "in2"
+   },
+   "kind": "audio"
+  },
+  {
+   "id": "x3",
+   "from": {
+    "device": "baya",
+    "port": "b-r-3"
+   },
+   "to": {
+    "device": "mix",
+    "port": "in3"
+   },
+   "kind": "audio"
+  },
+  {
+   "id": "x4",
+   "from": {
+    "device": "baya",
+    "port": "b-r-4"
+   },
+   "to": {
+    "device": "mix",
+    "port": "in4"
+   },
+   "kind": "audio"
   }
  ]
 }

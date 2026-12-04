@@ -1,7 +1,7 @@
 import { useStudio } from '../model/store';
 import { FIRMWARE_WORDS, firmwareState } from '../model/firmware';
 import type { Device } from '../model/types';
-import { checkAllFirmware, checkFirmware, useChecks } from '../api';
+import { NO_LOOKUPS, checkAllFirmware, checkFirmware, useChecks } from '../api';
 import { Group, Row } from './controls';
 
 const when = (iso?: string) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
@@ -11,6 +11,7 @@ export function FirmwareBlock({ d }: { d: Device }) {
   const busy = useChecks((s) => !!s.busy[d.id]);
   const error = useChecks((s) => s.error);
   const { updateDevice } = useStudio.getState();
+  const offline = useStudio((s) => s.storage === 'browser');
   const state = firmwareState(d.firmware);
   const f = d.firmware;
   return (
@@ -26,7 +27,7 @@ export function FirmwareBlock({ d }: { d: Device }) {
       {f.note && <p className="note">{f.note}</p>}
       {state === 'check' && <p className="note">{f.installed ? 'These two versions cannot be compared automatically.' : 'Type the installed version above to compare.'}</p>}
       <div className="chips-row">
-        <button className="chip" disabled={busy || !(d.model || d.maker)} onClick={() => checkFirmware(d.id)}>
+        <button className="chip" disabled={busy || offline || !(d.model || d.maker)} title={offline ? NO_LOOKUPS : undefined} onClick={() => checkFirmware(d.id)}>
           {busy ? 'Checking…' : 'Check firmware'}
         </button>
         {f.url?.startsWith('https://') && (
@@ -47,15 +48,17 @@ export function FirmwareView() {
   const error = useChecks((s) => s.error);
   const anyBusy = Object.values(busy).some(Boolean);
   const { select, fly } = useStudio.getState();
+  const offline = useStudio((s) => s.storage === 'browser');
   const updates = devices.filter((d) => firmwareState(d.firmware) === 'update');
   return (
     <>
       <p className="note">Checks read each maker's download page. Type the version you have installed on each device; a warm dot marks the ones with something newer.</p>
       <div className="chips-row">
-        <button className="chip" disabled={anyBusy || !devices.length} onClick={checkAllFirmware}>
+        <button className="chip" disabled={anyBusy || offline || !devices.length} onClick={checkAllFirmware}>
           {anyBusy ? 'Checking…' : 'Check all'}
         </button>
       </div>
+      {offline && <p className="note">{NO_LOOKUPS}</p>}
       {error && !anyBusy && <p className="note warn">{error}</p>}
       <Group name="Gear" tint="var(--ctl-lfo)" count={updates.length ? `${updates.length} to update` : devices.length}>
         {!devices.length && <p className="note">No gear yet.</p>}

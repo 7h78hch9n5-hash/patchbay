@@ -12,7 +12,7 @@ import {
   type OnNodesChange,
 } from '@xyflow/react';
 import '@xyflow/react/base.css';
-import { GRID, useStudio } from '../model/store';
+import { GRID, narrow, useStudio } from '../model/store';
 import { canConnect, isFixed } from '../model/validate';
 import { isBay } from '../model/patchbay';
 import type { Device } from '../model/types';
@@ -22,6 +22,8 @@ import { CableEdge, CableInHand } from './CableEdge';
 
 const nodeTypes = { device: DeviceNode, bay: PatchBayNode };
 const edgeTypes = { cable: CableEdge };
+// A finger pans the canvas; a mouse draws a selection box and pans with the middle or right button.
+const touch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
 const typeOf = (d: Device) => (isBay(d) ? 'bay' : 'device');
 
 export function Canvas() {
@@ -127,8 +129,8 @@ export function Canvas() {
       const w = n?.measured?.width ?? 240;
       const h = n?.measured?.height ?? 160;
       const zoom = Math.max(flow.getZoom(), 0.6);
-      const sheet = useStudio.getState().sheetOpen && window.innerWidth >= 820 ? 450 : 0;
-      flow.setCenter(d.x + w / 2 + sheet / 2 / zoom, d.y + h / 2, { zoom, duration: 320 });
+      const { right, bottom } = sheetInset();
+      flow.setCenter(d.x + w / 2 + right / 2 / zoom, d.y + h / 2 + bottom / 2 / zoom, { zoom, duration: 320 });
       useStudio.getState().fly(null);
     };
     // A block just added has not been measured yet.
@@ -175,12 +177,12 @@ export function Canvas() {
         onSelectionChange={onSelectionChange}
         connectionMode={ConnectionMode.Loose}
         connectionLineComponent={CableInHand}
-        connectionRadius={18}
+        connectionRadius={touch ? 30 : 18}
         snapToGrid={!free}
         snapGrid={[GRID, GRID]}
-        selectionOnDrag
+        selectionOnDrag={!touch}
         selectionMode={SelectionMode.Partial}
-        panOnDrag={[1, 2]}
+        panOnDrag={touch ? true : [1, 2]}
         panOnScroll
         zoomOnDoubleClick={false}
         minZoom={0.15}
@@ -196,6 +198,14 @@ export function Canvas() {
 
 /** Fit everything into what the panel leaves of the window. */
 export function fitStudio(flow: ReturnType<typeof useReactFlow>) {
-  const sheet = useStudio.getState().sheetOpen && window.innerWidth >= 820 ? 460 : 70;
-  flow.fitView({ duration: 320, maxZoom: 1, padding: { top: '70px', left: '30px', bottom: '40px', right: `${sheet}px` } });
+  const { right, bottom } = sheetInset();
+  flow.fitView({ duration: 320, maxZoom: 1, padding: { top: '70px', left: '24px', bottom: `${bottom + 30}px`, right: `${right + 24}px` } });
+}
+
+/** How much of the window the panel covers: its right edge on a wide screen, its bottom on a phone. */
+export function sheetInset(): { right: number; bottom: number } {
+  const el = document.querySelector('.sheet');
+  if (!el) return { right: 0, bottom: 0 };
+  const r = el.getBoundingClientRect();
+  return narrow() ? { right: 0, bottom: window.innerHeight - r.top } : { right: window.innerWidth - r.left, bottom: 0 };
 }

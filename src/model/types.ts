@@ -1,4 +1,4 @@
-export type Category = 'patchbay' | 'synth' | 'fx' | 'groovebox' | 'instrument' | 'controller';
+export type Category = 'patchbay' | 'mixer' | 'interface' | 'synth' | 'fx' | 'groovebox' | 'instrument' | 'controller';
 export type PortKind = 'audio' | 'midi' | 'usb' | 'cv' | 'other';
 export type PortDir = 'in' | 'out' | 'thru' | 'both';
 export type NormalMode = 'normal' | 'half' | 'thru';
@@ -68,6 +68,8 @@ export interface Studio {
 
 export const CATEGORIES: { id: Category; name: string; plural: string }[] = [
   { id: 'patchbay', name: 'Patch bay', plural: 'Patch bays' },
+  { id: 'mixer', name: 'Mixer', plural: 'Mixers' },
+  { id: 'interface', name: 'Audio interface', plural: 'Audio interfaces' },
   { id: 'synth', name: 'Synth', plural: 'Synths' },
   { id: 'fx', name: 'FX', plural: 'FX' },
   { id: 'groovebox', name: 'Groovebox', plural: 'Grooveboxes' },

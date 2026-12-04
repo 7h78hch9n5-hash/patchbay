@@ -26,6 +26,10 @@ npm start
 
 Then open http://localhost:8787.
 
+## Without the server
+
+The built app (`dist/`) also runs on its own, from any static host or as a hosted page: it then starts from the example, keeps the studio in that browser only, and the web lookups are off. On a phone the panel is a bottom sheet and a finger pans the canvas.
+
 ## Looking things up
 
 "Look up its jacks" and "Check firmware" ask Claude to read the maker's pages on the web. They need Anthropic credentials on this machine, either of:

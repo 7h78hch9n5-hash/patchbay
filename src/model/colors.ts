@@ -5,6 +5,8 @@ export const TINTS = ['#a3d2e3', '#c4b5ea', '#f0a8a0', '#dccb9f', '#f0d88e', '#a
 
 export const CATEGORY_TINT: Record<Category, string> = {
   patchbay: '#cdb89a',
+  mixer: '#9fc5e8',
+  interface: '#c4b5ea',
   synth: '#f0a8a0',
   fx: '#abb9e6',
   groovebox: '#f0d88e',

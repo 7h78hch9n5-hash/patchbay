@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { useStudio, studioOf } from './model/store';
+import example from '../data/studio.example.json';
 import { emptyStudio, type Port, type PortDir, type PortKind, type Studio } from './model/types';
 
 const LOCAL = 'patchbay-studio-1';
@@ -34,6 +35,9 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   return data as T;
 }
 
+/** Lookups go through the server on the computer; a copy running without it cannot make them. */
+export const NO_LOOKUPS = 'Looking things up on the web needs Patchbay running on your computer. Here, add jacks and versions by hand.';
+
 export const lookupSpec = (maker: string, model: string, category: string) => post<LookupResult>('/api/lookup', { maker, model, category });
 export const lookupFirmware = (maker: string, model: string) => post<FirmwareResult>('/api/firmware', { maker, model });
 
@@ -51,7 +55,8 @@ export async function loadStudio() {
     if (!isStudio(data)) throw new Error('shape');
     useStudio.getState().load(data, 'server');
   } catch {
-    let local: Studio = emptyStudio();
+    // No server (a hosted copy, a phone): this browser keeps the studio, starting from the example.
+    let local: Studio = isStudio(example) ? (example as Studio) : emptyStudio();
     try {
       const raw = JSON.parse(localStorage.getItem(LOCAL) ?? 'null');
       if (isStudio(raw)) local = raw;
@@ -78,7 +83,7 @@ export function startSaving() {
       }
       useStudio.setState({ saveState: 'saved' });
     } catch {
-      useStudio.setState({ saveState: 'error' });
+      useStudio.setState({ saveState: s.storage === 'browser' ? 'memory' : 'error' });
     }
     saving = false;
     if (again) {
@@ -135,7 +140,14 @@ export async function checkAllFirmware() {
 export const toPorts = (ports: LookupResult['ports']): Port[] => ports.map((p, i) => ({ id: `p${i + 1}-${Math.random().toString(36).slice(2, 6)}`, ...p }));
 
 export function exportStudio() {
-  const blob = new Blob([JSON.stringify(studioOf(useStudio.getState()), null, 1)], { type: 'application/json' });
+  const text = JSON.stringify(studioOf(useStudio.getState()), null, 1);
+  // A hosted page may not be allowed to download: there the studio is also put on the clipboard.
+  if (useStudio.getState().storage === 'browser')
+    navigator.clipboard?.writeText(text).then(
+      () => useStudio.getState().say('Copied the studio as JSON.'),
+      () => {},
+    );
+  const blob = new Blob([text], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `patchbay-${new Date().toISOString().slice(0, 10)}.json`;
