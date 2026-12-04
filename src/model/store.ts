@@ -4,6 +4,7 @@ import { emptyStudio, uid } from './types';
 import { canConnect, pruneCables } from './validate';
 import { indexStudio, trace, type Trace } from './trace';
 import { nextNormal } from './patchbay';
+import { stereoMate } from './stereo';
 
 export const GRID = 16;
 /** Under 820px the panel is a bottom sheet and starts closed. */
@@ -177,8 +178,14 @@ export const useStudio = create<State>((set, get) => {
         get().say(verdict.why);
         return false;
       }
-      const id = uid();
-      change((s) => ({ ...s, cables: [...s.cables, { id, from: a, to: b, kind: verdict.kind }] }));
+      const first: Cable = { id: uid(), from: a, to: b, kind: verdict.kind };
+      // An L or R brings its other half along, when that jack is there and free.
+      const mate = stereoMate(get(), a, b);
+      const withFirst = { devices: get().devices, cables: [...get().cables, first] };
+      const pair = mate && canConnect(withFirst, mate.a, mate.b).ok ? mate : null;
+      const added = pair ? [first, { id: uid(), from: pair.a, to: pair.b, kind: verdict.kind }] : [first];
+      change((s) => ({ ...s, cables: [...s.cables, ...added] }));
+      if (pair) get().say(`Paired the ${pair.side} side too`);
       return true;
     },
     updateCable: (id, patch, coalesce) => {

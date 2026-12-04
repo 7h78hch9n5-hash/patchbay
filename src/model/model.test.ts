@@ -5,6 +5,7 @@ import { trace } from './trace';
 import { canConnect, isFixed, pruneCables } from './validate';
 import { channelTable, midiChains } from './midi';
 import { firmwareState, parseVersion } from './firmware';
+import { stereoMate, stereoSide } from './stereo';
 
 const gear = (id: string, extra: Partial<Device> = {}): Device => ({
   id,
@@ -165,5 +166,34 @@ describe('firmware', () => {
     expect(firmwareState({ latest: '1.2' })).toBe('check');
     expect(firmwareState({ installed: 'the blue one', latest: '1.2' })).toBe('check');
     expect(firmwareState({ installed: '1.2b', latest: '1.2' })).toBe('check');
+  });
+});
+
+describe('stereo pairs', () => {
+  const lr = (id: string, dir: 'in' | 'out') =>
+    gear(id, {
+      ports: [
+        { id: 'l', name: dir === 'out' ? 'Output L' : 'Input L', kind: 'audio', dir },
+        { id: 'r', name: dir === 'out' ? 'Output R' : 'Input R', kind: 'audio', dir },
+        { id: 'mono', name: 'Filter', kind: 'audio', dir },
+      ],
+    });
+  it('reads a side only from a marked L or R', () => {
+    expect(stereoSide('Main Out L')).toEqual({ stem: 'main out', side: 'L' });
+    expect(stereoSide('Right')).toEqual({ stem: '', side: 'R' });
+    expect(stereoSide('Filter')).toBeNull();
+    expect(stereoSide('MIDI Thru')).toBeNull();
+  });
+  it('pairs gear to gear', () => {
+    const s = studio([lr('a', 'out'), lr('b', 'in')], []);
+    expect(stereoMate(s, { device: 'a', port: 'l' }, { device: 'b', port: 'l' })).toEqual({ a: { device: 'a', port: 'r' }, b: { device: 'b', port: 'r' }, side: 'R' });
+    expect(stereoMate(s, { device: 'a', port: 'mono' }, { device: 'b', port: 'l' })).toBeNull();
+  });
+  it('pairs gear to the neighbouring bay point, either way round', () => {
+    const s = studio([lr('a', 'out'), bay('p', 'half')], []);
+    expect(stereoMate(s, { device: 'a', port: 'l' }, { device: 'p', port: 't-r-3' })?.b).toEqual({ device: 'p', port: 't-r-4' });
+    expect(stereoMate(s, { device: 'p', port: 't-r-3' }, { device: 'a', port: 'r' })?.a).toEqual({ device: 'p', port: 't-r-2' });
+    expect(stereoMate(s, { device: 'a', port: 'l' }, { device: 'p', port: 't-r-4' })).toBeNull();
+    expect(stereoMate(studio([bay('p', 'half'), bay('q', 'half')], []), { device: 'p', port: 't-f-1' }, { device: 'q', port: 'b-f-1' })).toBeNull();
   });
 });

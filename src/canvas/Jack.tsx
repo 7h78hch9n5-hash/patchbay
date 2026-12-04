@@ -1,5 +1,6 @@
 import { Handle, Position } from '@xyflow/react';
 import { useStudio } from '../model/store';
+import { cableColor } from '../model/colors';
 
 interface Props {
   device: string;
@@ -14,7 +15,11 @@ interface Props {
 export function Jack({ device, port, title, position, className = '', color }: Props) {
   const k = `${device}:${port}`;
   const lit = useStudio((s) => !!s.trace?.ports.has(k));
-  const plugged = useStudio((s) => s.cables.some((c) => (c.from.device === device && c.from.port === port) || (c.to.device === device && c.to.port === port)));
+  // A plugged jack shows its cable's colour.
+  const plug = useStudio((s) => {
+    const c = s.cables.find((c) => (c.from.device === device && c.from.port === port) || (c.to.device === device && c.to.port === port));
+    return c ? cableColor(c) : '';
+  });
   const setHover = useStudio((s) => s.setHover);
   return (
     <Handle
@@ -22,8 +27,8 @@ export function Jack({ device, port, title, position, className = '', color }: P
       id={port}
       position={position}
       title={title}
-      className={`jack ${className} ${lit ? 'lit' : ''} ${plugged ? '' : 'unplugged'}`}
-      style={color ? ({ '--jack': color } as React.CSSProperties) : undefined}
+      className={`jack ${className} ${lit ? 'lit' : ''} ${plug ? '' : 'unplugged'}`}
+      style={{ ...(color ? { '--jack': color } : {}), ...(plug ? { '--plug': plug } : {}) } as React.CSSProperties}
       onMouseEnter={() => setHover({ device, port })}
       onMouseLeave={() => setHover(null)}
     />

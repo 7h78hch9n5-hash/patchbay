@@ -88,6 +88,13 @@ export function PortsEditor({ ports, onChange }: { ports: Port[]; onChange: (p: 
   const set = (id: string, patch: Partial<Port>) => onChange(ports.map((p) => (p.id === id ? { ...p, ...patch } : p)));
   return (
     <div>
+      <div className="chips-row above">
+        {(['audio', 'midi', 'usb', 'cv'] as PortKind[]).map((k) => (
+          <button key={k} className="chip" onClick={() => onChange([...ports, { id: uid(), name: `${KIND_NAMES[k]} ${ports.filter((p) => p.kind === k).length + 1}`, kind: k, dir: k === 'usb' ? 'both' : 'in' }])}>
+            + {KIND_NAMES[k]}
+          </button>
+        ))}
+      </div>
       {ports.map((p) => (
         <div className="ports-edit" key={p.id}>
           <input className="field small" value={p.name} aria-label="Jack name" title={p.connector} onChange={(e) => set(p.id, { name: e.target.value })} />
@@ -110,13 +117,6 @@ export function PortsEditor({ ports, onChange }: { ports: Port[]; onChange: (p: 
           </button>
         </div>
       ))}
-      <div className="chips-row">
-        {(['audio', 'midi', 'usb', 'cv'] as PortKind[]).map((k) => (
-          <button key={k} className="chip" onClick={() => onChange([...ports, { id: uid(), name: `${KIND_NAMES[k]} ${ports.filter((p) => p.kind === k).length + 1}`, kind: k, dir: k === 'usb' ? 'both' : 'in' }])}>
-            + {KIND_NAMES[k]}
-          </button>
-        ))}
-      </div>
     </div>
   );
 }

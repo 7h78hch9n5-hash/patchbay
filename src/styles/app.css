@@ -28,9 +28,10 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 
 /* A box is filled with its type's pastel; everything on it is dark ink. */
 .block {
-  --ink: #17181a;
-  --ink-2: rgba(23, 24, 26, 0.74);
-  --ink-3: rgba(23, 24, 26, 0.58);
+  --ink: color-mix(in oklab, var(--tint) 24%, black);
+  --ink-2: color-mix(in oklab, var(--ink) 80%, var(--tint));
+  --ink-3: color-mix(in oklab, var(--ink) 64%, var(--tint));
+  --hole: var(--ink);
   background: var(--tint, var(--ctl-sheet));
   color: var(--ink);
   border-radius: 14px;
@@ -39,12 +40,13 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 }
 .react-flow__node.selected .block { box-shadow: 0 0 0 2px var(--ctl-ground-deep, #0b0b0c), 0 0 0 4px #fff, var(--pb-shadow); }
 .block-head { display: flex; align-items: center; gap: 8px; padding: 11px 14px 9px; }
+.block-head .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .block-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .block-sub { color: var(--ink-3); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-left: auto; padding-left: 8px; }
 .fw-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ctl-lfo); flex: none; }
 .block .fw-dot { width: 9px; height: 9px; border: 2px solid var(--ink); }
 
-.device { width: 240px; padding-bottom: 8px; }
+.device { width: 256px; padding-bottom: 8px; }
 .port-section { padding: 4px 0 2px; }
 .port-section-head {
   display: flex; gap: 6px; align-items: baseline; padding: 4px 14px 3px;
@@ -53,30 +55,36 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .port-section-head .chips { margin-left: auto; letter-spacing: 0; text-transform: none; font-weight: 400; font-size: 10.5px; }
 .port-cols { display: grid; grid-template-columns: 1fr 1fr; }
 .port-col { display: flex; flex-direction: column; min-width: 0; }
-.port { position: relative; height: 20px; line-height: 20px; font-size: 11px; padding: 0 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); }
+.port { position: relative; height: 20px; line-height: 20px; font-size: 11px; padding: 0 8px 0 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); }
+.port-col.outs .port { padding: 0 22px 0 8px; }
 .port-col.outs .port { text-align: right; }
 .device-empty { padding: 2px 14px 6px; font-size: 11px; color: var(--ink-3); }
 
 /* A jack: React Flow's handle, restyled. */
 .react-flow__handle.jack {
-  position: absolute; top: 50%; left: 0; right: auto; bottom: auto;
-  width: 11px; height: 11px; min-width: 0; min-height: 0;
+  position: absolute; top: 50%; left: 11px; right: auto; bottom: auto;
+  width: 10px; height: 10px; min-width: 0; min-height: 0;
   transform: translate(-50%, -50%);
-  border-radius: 50%; border: 2px solid #17181a;
-  background: var(--jack, var(--ctl-track));
+  border-radius: 50%; border: 0;
+  /* One flat circle: the cable's colour when plugged, a dark hole when not. */
+  background: var(--plug, var(--hole));
   cursor: crosshair;
   transition: transform 120ms, box-shadow 120ms;
 }
-.port-col.outs .react-flow__handle.jack { left: 100%; }
-.react-flow__handle.jack.unplugged { background: #17181a; box-shadow: inset 0 0 0 1.5px var(--jack); }
+.port-col.outs .react-flow__handle.jack { left: calc(100% - 11px); }
 .react-flow__handle.jack:hover, .react-flow__handle.jack.lit { transform: translate(-50%, -50%) scale(1.35); }
-.react-flow__handle.jack.lit { box-shadow: 0 0 0 2px #fff; background: var(--jack); }
+.react-flow__handle.jack.lit { box-shadow: 0 0 0 2px #fff; }
 /* The overflow on .port would clip a jack at the edge. */
 .port { overflow: visible; }
 .port > span { display: block; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- patch bay ---------- */
-.bay { padding-bottom: 6px; --cell: 24px; }
+/* The bay stays dark, so patch cables read against it. */
+.bay {
+  padding-bottom: 6px; --cell: 24px;
+  --ink: var(--ctl-ink); --ink-2: #cfcfcf; --ink-3: var(--ctl-dim);
+  background: var(--ctl-sheet);
+}
 .bay-rows { padding: 0 14px; position: relative; }
 .bay-row { display: flex; }
 .bay-cell { width: var(--cell); flex: none; position: relative; display: flex; align-items: center; justify-content: center; }
@@ -94,19 +102,21 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .bay-jacks .bay-cell { height: 22px; }
 .bay-rear .bay-cell { height: 12px; }
 .bay .react-flow__handle.jack { left: 50%; }
-.bay .react-flow__handle.jack.front { width: 14px; height: 14px; --jack: #f4ecdf; }
-.bay .react-flow__handle.jack.rear { width: 9px; height: 9px; border-radius: 2px; --jack: #d9d9d9; }
+.bay .react-flow__handle.jack.front { width: 13px; height: 13px; --hole: var(--ctl-tint-10); }
+.bay .react-flow__handle.jack.rear { width: 9px; height: 9px; border-radius: 2px; --hole: #8a8a8a; }
 .bay-rear.top .react-flow__handle.jack { top: 0; }
 .bay-rear.bottom .react-flow__handle.jack { top: 100%; }
 .bay-normals .bay-cell { height: 16px; }
 .normal { width: 100%; height: 100%; position: relative; cursor: pointer; }
-.normal::before { content: ''; position: absolute; left: 50%; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ink); }
+.normal::before { content: ''; position: absolute; left: 50%; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ctl-tint-10); }
 .normal.normal::before { top: -1px; bottom: -1px; }
 .normal.half::before { top: 50%; bottom: -1px; }
-.normal.half::after { content: ''; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -3px 0 0 -2.5px; border-radius: 50%; background: var(--ink); }
-.normal.thru::before { display: none; }
-.normal.broken::before, .normal.broken::after { background: rgba(23, 24, 26, 0.22); }
-.normal:hover { background: rgba(23, 24, 26, 0.12); border-radius: 4px; }
+.normal.half::after { content: ''; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -3px 0 0 -2.5px; border-radius: 50%; background: var(--ctl-tint-10); }
+/* Thru: two stubs that do not meet. */
+.normal.thru::before { top: -1px; height: 5px; opacity: 0.6; }
+.normal.thru::after { content: ''; position: absolute; left: 50%; bottom: -1px; width: 2px; height: 5px; margin-left: -1px; border-radius: 1px; background: var(--ctl-tint-10); opacity: 0.6; }
+.normal.broken::before, .normal.broken::after { background: var(--ctl-track); }
+.normal:hover { background: var(--ctl-section); border-radius: 4px; }
 .bay-side { position: absolute; left: -2px; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); writing-mode: vertical-rl; transform: rotate(180deg); }
 
 /* ---------- cables ---------- */
@@ -190,6 +200,7 @@ select.field { appearance: none; -webkit-appearance: none; padding-right: 6px; }
 .chip.quiet { background: none; color: var(--ctl-dim); padding: 0 6px; }
 .chip.quiet:hover:not(:disabled) { background: none; color: var(--ctl-ink); }
 .chips-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.chips-row.above { margin: 0 0 10px; }
 .tag { font-size: 11px; color: var(--ctl-dim); background: var(--ctl-section); border-radius: 7px; padding: 3px 8px; white-space: nowrap; }
 
 /* Choices are dots. */
