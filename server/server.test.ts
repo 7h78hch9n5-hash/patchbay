@@ -39,7 +39,7 @@ describe('studio file', () => {
     const ok = StudioFile.parse({ version: 1, devices: [], cables: [], extra: 'junk' });
     expect(ok).toEqual({ version: 1, devices: [], cables: [] });
     const dev = (category: string) => ({ id: category, category, maker: '', model: '', name: category, x: 0, y: 0, ports: [], midi: { rx: [], tx: [] }, firmware: {} });
-    expect(StudioFile.parse({ version: 1, devices: [dev('mixer'), dev('interface')], cables: [] }).devices).toHaveLength(2);
+    expect(StudioFile.parse({ version: 1, devices: [dev('mixer'), dev('interface'), dev('computer'), dev('hostbox')], cables: [] }).devices).toHaveLength(4);
     expect(() => StudioFile.parse({ version: 1, devices: [dev('toaster')], cables: [] })).toThrow();
     expect(() => StudioFile.parse({ version: 2, devices: [], cables: [] })).toThrow();
     expect(() => StudioFile.parse({ version: 1, devices: [{ id: 'a' }], cables: [] })).toThrow();

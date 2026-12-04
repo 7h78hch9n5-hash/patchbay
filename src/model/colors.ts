@@ -7,11 +7,13 @@ export const CATEGORY_TINT: Record<Category, string> = {
   patchbay: '#cdb89a',
   mixer: '#9fc5e8',
   interface: '#c4b5ea',
+  computer: '#a3d2e3',
   synth: '#f0a8a0',
   fx: '#abb9e6',
   groovebox: '#f0d88e',
   instrument: '#9fd8b8',
   controller: '#e6b3c6',
+  hostbox: '#dccb9f',
 };
 
 export const KIND_TINT: Record<PortKind, string> = {
