@@ -2,7 +2,6 @@ import { memo } from 'react';
 import { Position, type NodeProps } from '@xyflow/react';
 import { useStudio } from '../model/store';
 import { useIndex } from '../model/hooks';
-import { CATEGORY_TINT } from '../model/colors';
 import { bayPortId, NORMAL_NAMES } from '../model/patchbay';
 import { normalHolds, pointLabel } from '../model/trace';
 import { Jack } from './Jack';
@@ -49,9 +48,13 @@ export const PatchBayNode = memo(function PatchBayNode({ id }: NodeProps) {
   return (
     <div className="block bay">
       <div className="block-head">
-        <span className="dot" style={{ background: CATEGORY_TINT.patchbay }} />
-        <span className="block-name">{d.name}</span>
-        <span className="block-sub">{sub}</span>
+        <div className="eyebrow">
+          <span>Patch bay</span>
+          <span className="full">{sub}</span>
+        </div>
+        <div className="block-title">
+          <span className="block-name">{d.name}</span>
+        </div>
       </div>
       <div className="bay-rows">
         {jacks('t', 'r')}

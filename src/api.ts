@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { watched } from './model/firmware';
 import { useStudio, studioOf } from './model/store';
 import example from '../data/studio.example.json';
 import { emptyStudio, type Port, type PortDir, type PortKind, type Studio } from './model/types';
@@ -92,7 +93,7 @@ export function startSaving() {
     }
   };
   return useStudio.subscribe((s, prev) => {
-    if (!s.loaded || (s.devices === prev.devices && s.cables === prev.cables) || !prev.loaded) return;
+    if (!s.loaded || (s.devices === prev.devices && s.cables === prev.cables && s.card === prev.card) || !prev.loaded) return;
     useStudio.setState({ saveState: 'saving' });
     clearTimeout(timer);
     timer = setTimeout(save, 400);
@@ -126,7 +127,7 @@ export async function checkFirmware(id: string): Promise<boolean> {
 export async function checkAllFirmware() {
   const ids = useStudio
     .getState()
-    .devices.filter((d) => d.category !== 'patchbay' && (d.model || d.maker))
+    .devices.filter((d) => watched(d) && (d.model || d.maker))
     .map((d) => d.id);
   let failed = false;
   const worker = async () => {

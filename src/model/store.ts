@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import type { Cable, Category, Device, NormalMode, Port, PortKind, PortRef, Studio } from './types';
-import { emptyStudio, uid } from './types';
+import type { Cable, CardStyle, Category, Device, NormalMode, Port, PortKind, PortRef, Studio } from './types';
+import { DEFAULT_CARD, emptyStudio, uid } from './types';
 import { canConnect, pruneCables } from './validate';
 import { indexStudio, trace, type Trace } from './trace';
 import { nextNormal } from './patchbay';
@@ -11,16 +11,18 @@ export const GRID = 16;
 export const narrow = () => typeof window !== 'undefined' && window.innerWidth < 820;
 export const snap = (v: number) => Math.round(v / GRID) * GRID;
 
-export type Section = 'inspector' | 'add' | 'gear' | 'midi' | 'patch' | 'firmware' | 'search';
+export type Section = 'inspector' | 'add' | 'gear' | 'midi' | 'patch' | 'firmware' | 'search' | 'style';
 export type Selection = { type: 'device' | 'cable'; id: string } | null;
 export type Layers = Record<PortKind, boolean> & { fixed: boolean };
 
 interface Snapshot {
   devices: Device[];
   cables: Cable[];
+  card: CardStyle;
 }
 
 interface State extends Studio {
+  card: CardStyle;
   loaded: boolean;
   /** 'server', or 'browser' when the server could not be reached and the studio lives in localStorage. */
   storage: 'server' | 'browser';
@@ -52,6 +54,7 @@ interface State extends Studio {
   connect(a: PortRef, b: PortRef): boolean;
   updateCable(id: string, patch: Partial<Cable>, coalesce?: string): void;
   removeCables(ids: string[]): void;
+  setCard(patch: Partial<CardStyle> | null): void;
   select(sel: Selection): void;
   setHover(ref: PortRef | null): void;
   toggleLayer(k: keyof Layers): void;
@@ -71,7 +74,7 @@ export const useStudio = create<State>((set, get) => {
   /** Every change to the studio goes through here so it can be undone. */
   const change = (fn: (s: Snapshot) => Snapshot | null, coalesce?: string) => {
     const s = get();
-    const before: Snapshot = { devices: s.devices, cables: s.cables };
+    const before: Snapshot = { devices: s.devices, cables: s.cables, card: s.card };
     const after = fn(before);
     if (!after) return false;
     const now = Date.now();
@@ -98,6 +101,7 @@ export const useStudio = create<State>((set, get) => {
 
   return {
     ...emptyStudio(),
+    card: DEFAULT_CARD,
     loaded: false,
     storage: 'server',
     saveState: 'saved',
@@ -112,9 +116,9 @@ export const useStudio = create<State>((set, get) => {
     past: [],
     future: [],
 
-    load: (studio, storage) => set({ devices: studio.devices, cables: pruneCables(studio.devices, studio.cables), loaded: true, storage, past: [], future: [] }),
+    load: (studio, storage) => set({ card: { ...DEFAULT_CARD, ...studio.card }, devices: studio.devices, cables: pruneCables(studio.devices, studio.cables), loaded: true, storage, past: [], future: [] }),
     replace: (studio) => {
-      change(() => ({ devices: studio.devices, cables: studio.cables }));
+      change((b) => ({ devices: studio.devices, cables: studio.cables, card: studio.card ? { ...DEFAULT_CARD, ...studio.card } : b.card }));
       set({ selection: null });
     },
 
@@ -198,6 +202,11 @@ export const useStudio = create<State>((set, get) => {
       if (sel?.type === 'cable' && ids.includes(sel.id)) set({ selection: null });
     },
 
+    // null puts every setting back.
+    setCard: (patch) => {
+      change((b) => ({ ...b, card: patch ? { ...b.card, ...patch } : DEFAULT_CARD }), 'card');
+    },
+
     select: (selection) => {
       const s = get();
       if (s.selection?.id === selection?.id && s.selection?.type === selection?.type) return;
@@ -223,19 +232,19 @@ export const useStudio = create<State>((set, get) => {
       const prev = s.past[s.past.length - 1];
       if (!prev) return;
       lastCoalesce = null;
-      set({ ...prev, past: s.past.slice(0, -1), future: [{ devices: s.devices, cables: s.cables }, ...s.future], trace: null, hover: null });
+      set({ ...prev, past: s.past.slice(0, -1), future: [{ devices: s.devices, cables: s.cables, card: s.card }, ...s.future], trace: null, hover: null });
     },
     redo: () => {
       const s = get();
       const next = s.future[0];
       if (!next) return;
       lastCoalesce = null;
-      set({ ...next, future: s.future.slice(1), past: [...s.past, { devices: s.devices, cables: s.cables }], trace: null, hover: null });
+      set({ ...next, future: s.future.slice(1), past: [...s.past, { devices: s.devices, cables: s.cables, card: s.card }], trace: null, hover: null });
     },
   };
 });
 
-export const studioOf = (s: Studio): Studio => ({ version: 1, devices: s.devices, cables: s.cables });
+export const studioOf = (s: Studio): Studio => ({ version: 1, devices: s.devices, cables: s.cables, card: s.card });
 
 export function newDevice(category: Category, maker: string, model: string, ports: Port[] = []): Omit<Device, 'id' | 'x' | 'y'> {
   return { category, maker, model, name: model || maker || 'New gear', ports, midi: { rx: [], tx: [] }, firmware: {} };

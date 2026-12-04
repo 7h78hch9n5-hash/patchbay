@@ -33,6 +33,7 @@ export function Canvas() {
   const tracing = useStudio((s) => !!s.trace);
   const flyTo = useStudio((s) => s.flyTo);
   const loaded = useStudio((s) => s.loaded);
+  const card = useStudio((s) => s.card);
   const flow = useReactFlow();
 
   // React Flow owns what only it knows (a block's measured size, what is selected, where a drag is right now);
@@ -161,7 +162,10 @@ export function Canvas() {
   }, [loaded, fitted, nodes.length, devices.length, flow]);
 
   return (
-    <div className={`canvas ${tracing ? 'tracing' : ''}`}>
+    <div
+      className={`canvas ${tracing ? 'tracing' : ''} ${card.caps ? '' : 'as-typed'}`}
+      style={{ '--card-name': `${card.name}px`, '--card-text': `${card.text}px`, '--card-w': `${card.width}px`, '--card-r': `${card.radius}px`, '--card-row': `${card.row}px`, '--card-jack': `${card.jack}px` } as React.CSSProperties}
+    >
       <ReactFlow
         nodes={nodes}
         edges={edges}

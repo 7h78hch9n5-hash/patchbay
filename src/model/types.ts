@@ -18,6 +18,8 @@ export interface Firmware {
   url?: string;
   checkedAt?: string;
   note?: string;
+  /** Whether this gear is included when checking for updates. Unset: decided by its kind. */
+  watch?: boolean;
 }
 
 export interface Device {
@@ -60,10 +62,23 @@ export interface Cable {
   label?: string;
 }
 
+/** How cards are drawn on the canvas. Sizes in px. */
+export interface CardStyle {
+  name: number;
+  text: number;
+  width: number;
+  radius: number;
+  row: number;
+  jack: number;
+  caps: boolean;
+}
+export const DEFAULT_CARD: CardStyle = { name: 15, text: 11, width: 256, radius: 14, row: 20, jack: 10, caps: true };
+
 export interface Studio {
   version: 1;
   devices: Device[];
   cables: Cable[];
+  card?: CardStyle;
 }
 
 export const CATEGORIES: { id: Category; name: string; plural: string }[] = [

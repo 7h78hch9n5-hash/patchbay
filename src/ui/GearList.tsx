@@ -1,7 +1,7 @@
 import { useStudio } from '../model/store';
 import { CATEGORY_TINT } from '../model/colors';
 import { CATEGORIES, type Device } from '../model/types';
-import { firmwareState } from '../model/firmware';
+import { needsUpdate } from '../model/firmware';
 import { Group } from './controls';
 
 export function DeviceRow({ d, meta }: { d: Device; meta?: string }) {
@@ -15,7 +15,7 @@ export function DeviceRow({ d, meta }: { d: Device; meta?: string }) {
       }}
     >
       <span className="name">{d.name}</span>
-      {firmwareState(d.firmware) === 'update' && <span className="here" title="Firmware update available" />}
+      {needsUpdate(d) && <span className="here" title="Firmware update available" />}
       <span className="meta">{meta ?? (d.bay ? `${d.bay.channels} points` : [d.maker, d.model].filter(Boolean).join(' '))}</span>
     </button>
   );

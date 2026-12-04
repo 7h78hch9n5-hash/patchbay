@@ -81,11 +81,14 @@ export const StudioFile = z.object({
       y: z.number(),
       ports: z.array(Port),
       midi: z.object({ rx: z.array(z.number()), tx: z.array(z.number()) }),
-      firmware: z.object({ installed: z.string().optional(), latest: z.string().optional(), url: z.string().optional(), checkedAt: z.string().optional(), note: z.string().optional() }),
+      firmware: z.object({ installed: z.string().optional(), latest: z.string().optional(), url: z.string().optional(), checkedAt: z.string().optional(), note: z.string().optional(), watch: z.boolean().optional() }),
       notes: z.string().optional(),
       specSources: z.array(z.string()).optional(),
       bay: z.object({ channels: z.number().int().min(1).max(96), normals: z.array(z.enum(['normal', 'half', 'thru'])), labels: z.record(z.string(), z.string()).optional() }).optional(),
     }),
   ),
   cables: z.array(z.object({ id: z.string(), from: Ref, to: Ref, kind: z.enum(['audio', 'midi', 'usb', 'cv', 'other']), color: z.string().optional(), label: z.string().optional() })),
+  card: z
+    .object({ name: z.number().min(8).max(40), text: z.number().min(6).max(24), width: z.number().min(120).max(600), radius: z.number().min(0).max(40), row: z.number().min(12).max(40), jack: z.number().min(4).max(24), caps: z.boolean() })
+    .optional(),
 });

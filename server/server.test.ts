@@ -40,6 +40,10 @@ describe('studio file', () => {
     expect(ok).toEqual({ version: 1, devices: [], cables: [] });
     const dev = (category: string) => ({ id: category, category, maker: '', model: '', name: category, x: 0, y: 0, ports: [], midi: { rx: [], tx: [] }, firmware: {} });
     expect(StudioFile.parse({ version: 1, devices: [dev('mixer'), dev('interface'), dev('computer'), dev('hostbox')], cables: [] }).devices).toHaveLength(4);
+    const card = { name: 15, text: 11, width: 256, radius: 14, row: 20, jack: 10, caps: true };
+    const kept = StudioFile.parse({ version: 1, devices: [{ ...dev('synth'), firmware: { watch: false } }], cables: [], card });
+    expect(kept.card).toEqual(card);
+    expect(kept.devices[0].firmware.watch).toBe(false);
     expect(() => StudioFile.parse({ version: 1, devices: [dev('toaster')], cables: [] })).toThrow();
     expect(() => StudioFile.parse({ version: 2, devices: [], cables: [] })).toThrow();
     expect(() => StudioFile.parse({ version: 1, devices: [{ id: 'a' }], cables: [] })).toThrow();

@@ -4,7 +4,7 @@ import { bayPorts, parseBayPort } from './patchbay';
 import { trace } from './trace';
 import { canConnect, isFixed, pruneCables } from './validate';
 import { channelTable, midiChains } from './midi';
-import { firmwareState, parseVersion } from './firmware';
+import { firmwareState, needsUpdate, parseVersion, watched } from './firmware';
 import { stereoMate, stereoSide } from './stereo';
 
 const gear = (id: string, extra: Partial<Device> = {}): Device => ({
@@ -195,5 +195,20 @@ describe('stereo pairs', () => {
     expect(stereoMate(s, { device: 'p', port: 't-r-3' }, { device: 'a', port: 'r' })?.a).toEqual({ device: 'p', port: 't-r-2' });
     expect(stereoMate(s, { device: 'a', port: 'l' }, { device: 'p', port: 't-r-4' })).toBeNull();
     expect(stereoMate(studio([bay('p', 'half'), bay('q', 'half')], []), { device: 'p', port: 't-f-1' }, { device: 'q', port: 'b-f-1' })).toBeNull();
+  });
+});
+
+describe('watching for updates', () => {
+  it('goes by kind until a choice is made', () => {
+    expect(watched(gear('a'))).toBe(true);
+    expect(watched(gear('a', { category: 'instrument' }))).toBe(false);
+    expect(watched(gear('a', { category: 'computer' }))).toBe(false);
+    expect(watched(gear('a', { category: 'computer', firmware: { watch: true } }))).toBe(true);
+    expect(watched(gear('a', { firmware: { watch: false } }))).toBe(false);
+    expect(watched(bay('p', 'half'))).toBe(false);
+  });
+  it('only flags an update on watched gear', () => {
+    expect(needsUpdate(gear('a', { firmware: { installed: '1.0', latest: '1.1' } }))).toBe(true);
+    expect(needsUpdate(gear('a', { firmware: { installed: '1.0', latest: '1.1', watch: false } }))).toBe(false);
   });
 });

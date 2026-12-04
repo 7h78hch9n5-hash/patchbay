@@ -1,4 +1,4 @@
-import type { Firmware } from './types';
+import type { Device, Firmware } from './types';
 
 export type FirmwareState = 'unknown' | 'current' | 'update' | 'check';
 
@@ -37,3 +37,11 @@ export const FIRMWARE_WORDS: Record<FirmwareState, string> = {
   update: 'Update available',
   check: 'Check by hand',
 };
+
+/** Is this gear included when checking for updates? Its own setting, else by kind: things without firmware are left out. */
+export function watched(d: Pick<Device, 'category' | 'firmware'>): boolean {
+  if (d.category === 'patchbay') return false;
+  return d.firmware.watch ?? (d.category !== 'instrument' && d.category !== 'computer');
+}
+/** A newer version is known for gear that is being watched. */
+export const needsUpdate = (d: Pick<Device, 'category' | 'firmware'>) => watched(d) && firmwareState(d.firmware) === 'update';
