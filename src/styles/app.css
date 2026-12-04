@@ -39,9 +39,9 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
   transition: box-shadow 160ms;
 }
 .react-flow__node.selected .block { box-shadow: 0 0 0 2px var(--ctl-ground-deep, #0b0b0c), 0 0 0 4px #fff, var(--pb-shadow); }
-.block-head { display: flex; align-items: center; gap: 8px; padding: 11px 14px 9px; }
+.block-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px 8px; }
 .block-head .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.block-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.block-name { font: 600 15px/1.2 var(--head); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .block-sub { color: var(--ink-3); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-left: auto; padding-left: 8px; }
 .fw-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ctl-lfo); flex: none; }
 .block .fw-dot { width: 9px; height: 9px; border: 2px solid var(--ink); }

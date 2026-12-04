@@ -24,6 +24,7 @@
   --ctl-tint-9: #9fc5e8;
   --ctl-tint-10: #cdb89a;
 
+  --head: 'Barlow Condensed', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
   --ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
 
   --ctl-pad: 16px;
