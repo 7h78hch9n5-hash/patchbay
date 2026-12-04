@@ -36,6 +36,8 @@ interface State extends Studio {
   sheetOpen: boolean;
   /** A device to bring into view; the canvas clears it. */
   flyTo: string | null;
+  /** The bay whose label sheet is open. */
+  printing: string | null;
   toast: string | null;
   past: Snapshot[];
   future: Snapshot[];
@@ -61,6 +63,7 @@ interface State extends Studio {
   setSection(s: Section): void;
   setSheetOpen(open: boolean): void;
   fly(id: string | null): void;
+  setPrinting(id: string | null): void;
   say(text: string | null): void;
   undo(): void;
   redo(): void;
@@ -112,6 +115,7 @@ export const useStudio = create<State>((set, get) => {
     section: 'gear',
     sheetOpen: !narrow(),
     flyTo: null,
+    printing: null,
     toast: null,
     past: [],
     future: [],
@@ -221,6 +225,7 @@ export const useStudio = create<State>((set, get) => {
     setSection: (section) => set({ section, sheetOpen: true }),
     setSheetOpen: (sheetOpen) => set({ sheetOpen }),
     fly: (flyTo) => set({ flyTo }),
+    setPrinting: (printing) => set({ printing }),
     say: (toast) => {
       clearTimeout(toastTimer);
       set({ toast });

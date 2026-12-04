@@ -109,6 +109,14 @@ function BayInspector({ d }: { d: Device }) {
         <Row label="Every point">
           <Choices label="Normalling for every point" value={(all ?? '') as NormalMode} options={MODES} onChange={(m) => updateDevice(d.id, { bay: { ...bay, normals: bay.normals.map(() => m) } })} />
         </Row>
+        <Row label="Drawn">
+          <Choices label="Direction" value={bay.rotated ? 'down' : 'across'} options={[['across', 'Across'], ['down', 'Down']]} onChange={(v) => updateDevice(d.id, { bay: { ...bay, rotated: v === 'down' } })} />
+        </Row>
+        <div className="chips-row">
+          <button className="chip" onClick={() => useStudio.getState().setPrinting(d.id)}>
+            Print labels
+          </button>
+        </div>
         <p className="note">
           Square jacks on the outer edges are the rear: wire gear to them once. Round jacks are the front, for patch cables. The line between a pair shows its normal; click it to change that point alone.
           {all ? '' : ' Points are set differently from each other.'}

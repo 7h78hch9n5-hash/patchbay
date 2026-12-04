@@ -6,6 +6,8 @@ import { canConnect, isFixed, pruneCables } from './validate';
 import { channelTable, midiChains } from './midi';
 import { firmwareState, needsUpdate, parseVersion, watched } from './firmware';
 import { stereoMate, stereoSide } from './stereo';
+import { fromLegacy, isLegacy } from './legacy';
+import { estimateSize, tidy } from './layout';
 
 const gear = (id: string, extra: Partial<Device> = {}): Device => ({
   id,
@@ -210,5 +212,66 @@ describe('watching for updates', () => {
   it('only flags an update on watched gear', () => {
     expect(needsUpdate(gear('a', { firmware: { installed: '1.0', latest: '1.1' } }))).toBe(true);
     expect(needsUpdate(gear('a', { firmware: { installed: '1.0', latest: '1.1', watch: false } }))).toBe(false);
+  });
+});
+
+describe('a computer USB jack', () => {
+  const usb = (id: string, category: Device['category']) => gear(id, { category, ports: [{ id: 'u', name: 'USB', kind: 'usb', dir: 'both' }] });
+  it('takes several cables; other jacks take one', () => {
+    const s = studio([usb('mac', 'computer'), usb('a', 'synth'), usb('b', 'synth')], [{ ...cable('1', 'mac:u', 'a:u'), kind: 'usb' }]);
+    expect(canConnect(s, { device: 'mac', port: 'u' }, { device: 'b', port: 'u' }).ok).toBe(true);
+    expect(canConnect(s, { device: 'a', port: 'u' }, { device: 'b', port: 'u' }).ok).toBe(false);
+    expect(canConnect(s, { device: 'mac', port: 'u' }, { device: 'a', port: 'u' }).ok).toBe(false);
+  });
+});
+
+describe('the earlier tool\'s file', () => {
+  const old = {
+    gear: [
+      { id: 'g1', name: 'OB-6', type: 'synth', outs: ['L OUT', 'R OUT'], ins: [] },
+      { id: 'g2', name: 'Volante', type: 'fx', outs: ['L OUT', 'R OUT'], ins: ['L OUT', 'R OUT'] },
+      { id: 'g3', name: 'Digitakt', type: 'drum', outs: ['MAIN L'], ins: [] },
+    ],
+    interfaces: [{ id: 'i1', name: 'Scarlett', ins: 2, outs: 1 }],
+    bays: [
+      {
+        id: 'b1',
+        name: 'Instruments',
+        slots: [
+          { row: 0, col: 0, conn: { gearId: 'g1', port: 'L OUT', dir: 'out' } },
+          { row: 0, col: 1, conn: { gearId: 'g1', port: 'R OUT', dir: 'out' } },
+          { row: 0, col: 23, conn: null },
+          { row: 1, col: 0, conn: { gearId: 'i1', port: 'IN 1', dir: 'in' } },
+          { row: 1, col: 5, conn: { gearId: 'gone', port: 'X', dir: 'out' } },
+        ],
+      },
+    ],
+  };
+  it('becomes a studio with the same wiring', () => {
+    expect(isLegacy(old)).toBe(true);
+    expect(isLegacy({ version: 1, devices: [], cables: [] })).toBe(false);
+    const s = fromLegacy(old);
+    expect(s.devices.map((d) => d.category)).toEqual(['synth', 'fx', 'groovebox', 'interface', 'patchbay']);
+    expect(s.devices[4].bay?.channels).toBe(24);
+    expect(s.devices[1].ports.map((p) => `${p.name}:${p.dir}`)).toEqual(['L OUT:out', 'R OUT:out', 'L IN:in', 'R IN:in']);
+    expect(s.cables).toHaveLength(3);
+    expect(pruneCables(s.devices, s.cables)).toHaveLength(3);
+    expect(s.cables[2]).toMatchObject({ from: { device: 'i1', port: 'in1' }, to: { device: 'b1', port: 'b-r-1' } });
+    expect(stereoMate(s, { device: 'g1', port: 'o1' }, { device: 'g2', port: 'i1' })?.side).toBe('R');
+  });
+});
+
+describe('tidy', () => {
+  it('puts cards on the grid, in groups, without overlap', () => {
+    const ds = [gear('s1'), gear('s2'), gear('f1', { category: 'fx' }), gear('k', { category: 'controller' }), bay('p', 'half', 24), ...Array.from({ length: 12 }, (_, i) => gear(`x${i}`))];
+    const boxes = ds.map((d) => ({ id: d.id, category: d.category, ...estimateSize(d) }));
+    const at = tidy(boxes);
+    const placed = boxes.map((b) => ({ ...b, ...at.get(b.id)! }));
+    for (const b of placed) expect([b.x % 16, b.y % 16]).toEqual([0, 0]);
+    for (const a of placed) for (const b of placed) if (a.id < b.id) expect(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y).toBe(true);
+    const x = (id: string) => at.get(id)!.x;
+    expect(x('k')).toBeLessThan(x('s1'));
+    expect(x('s1')).toBeLessThan(x('p'));
+    expect(x('p')).toBeLessThan(x('f1'));
   });
 });

@@ -12,7 +12,6 @@ export const DeviceNode = memo(function DeviceNode({ id }: NodeProps) {
   const d = useStudio((s) => s.devices.find((x) => x.id === id));
   if (!d) return null;
   const update = needsUpdate(d);
-  const full = [d.maker, d.model].filter(Boolean).join(' ');
   const type = CATEGORIES.find((c) => c.id === d.category)?.name ?? '';
 
   // A MIDI jack carries its channels: what the device listens on at an input, what it sends at an output.
@@ -36,7 +35,6 @@ export const DeviceNode = memo(function DeviceNode({ id }: NodeProps) {
       <div className="block-head">
         <div className="eyebrow">
           <span>{type}</span>
-          {full && full !== d.name && <span className="full">{full}</span>}
         </div>
         <div className="block-title">
           <span className="block-name">{d.name}</span>

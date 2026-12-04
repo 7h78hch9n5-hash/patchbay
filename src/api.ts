@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { watched } from './model/firmware';
+import { fromLegacy, isLegacy } from './model/legacy';
 import { useStudio, studioOf } from './model/store';
 import example from '../data/studio.example.json';
 import { emptyStudio, type Port, type PortDir, type PortKind, type Studio } from './model/types';
@@ -159,8 +160,10 @@ export function exportStudio() {
 export async function importStudio(file: File) {
   try {
     const data = JSON.parse(await file.text());
-    if (!isStudio(data)) throw new Error();
-    useStudio.getState().replace(data);
+    // A file from the earlier patch bay tool is converted on the way in.
+    const studio = isLegacy(data) ? fromLegacy(data) : data;
+    if (!isStudio(studio)) throw new Error();
+    useStudio.getState().replace(studio);
     useStudio.getState().say('Imported. Undo brings back what was here.');
   } catch {
     useStudio.getState().say('That file is not a Patchbay studio.');

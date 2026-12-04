@@ -84,7 +84,7 @@ export const StudioFile = z.object({
       firmware: z.object({ installed: z.string().optional(), latest: z.string().optional(), url: z.string().optional(), checkedAt: z.string().optional(), note: z.string().optional(), watch: z.boolean().optional() }),
       notes: z.string().optional(),
       specSources: z.array(z.string()).optional(),
-      bay: z.object({ channels: z.number().int().min(1).max(96), normals: z.array(z.enum(['normal', 'half', 'thru'])), labels: z.record(z.string(), z.string()).optional() }).optional(),
+      bay: z.object({ channels: z.number().int().min(1).max(96), normals: z.array(z.enum(['normal', 'half', 'thru'])), labels: z.record(z.string(), z.string()).optional(), rotated: z.boolean().optional(), print: z.object({ span: z.number().min(50).max(1000), height: z.number().min(3).max(40), text: z.number().min(3).max(20), paper: z.enum(['a4', 'letter']) }).optional() }).optional(),
     }),
   ),
   cables: z.array(z.object({ id: z.string(), from: Ref, to: Ref, kind: z.enum(['audio', 'midi', 'usb', 'cv', 'other']), color: z.string().optional(), label: z.string().optional() })),

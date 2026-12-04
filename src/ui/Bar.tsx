@@ -4,6 +4,7 @@ import { useStudio, type Layers } from '../model/store';
 import { KIND_TINT } from '../model/colors';
 import { NO_LOOKUPS, checkAllFirmware, exportStudio, importStudio, useChecks } from '../api';
 import { fitStudio } from '../canvas/Canvas';
+import { estimateSize, tidy } from '../model/layout';
 
 const LAYERS: { k: keyof Layers; name: string; tint: string }[] = [
   { k: 'audio', name: 'Audio', tint: KIND_TINT.audio },
@@ -46,6 +47,24 @@ export function Bar() {
       ))}
       <span className="divider" />
       <button onClick={() => fitStudio(flow)}>Fit</button>
+      <button
+        disabled={gear === 0}
+        title="Arrange every card in tidy columns by type. Undo puts them back."
+        onClick={() => {
+          const st = s();
+          const at = tidy(
+            st.devices.map((d) => {
+              const m = flow.getInternalNode(d.id)?.measured;
+              const est = estimateSize(d, st.card.width, st.card.row);
+              return { id: d.id, category: d.category, w: m?.width ?? est.w, h: m?.height ?? est.h };
+            }),
+          );
+          st.moveDevices(st.devices.map((d) => ({ id: d.id, ...(at.get(d.id) ?? { x: d.x, y: d.y }) })));
+          setTimeout(() => fitStudio(flow), 80);
+        }}
+      >
+        Tidy
+      </button>
       <button disabled={!canUndo} onClick={() => s().undo()} title="⌘Z">
         Undo
       </button>

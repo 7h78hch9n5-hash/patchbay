@@ -22,6 +22,16 @@ export interface Firmware {
   watch?: boolean;
 }
 
+/** span: centre of the first jack to centre of the last, on the real bay. */
+export interface LabelPrint {
+  span: number;
+  height: number;
+  text: number;
+  paper: 'a4' | 'letter';
+}
+export const DEFAULT_PRINT: LabelPrint = { span: 366, height: 7, text: 5.5, paper: 'a4' };
+export const GRID_SIZE = 16;
+
 export interface Device {
   id: string;
   category: Category;
@@ -44,6 +54,10 @@ export interface Device {
     normals: NormalMode[];
     /** A person's own label for a point, by port id; otherwise it is read from the rear wiring. */
     labels?: Record<string, string>;
+    /** Drawn a quarter turn round, points running down, so labels read level. */
+    rotated?: boolean;
+    /** For printing label strips, in mm (text in pt). */
+    print?: LabelPrint;
   };
 }
 

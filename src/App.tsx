@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Canvas } from './canvas/Canvas';
 import { Bar } from './ui/Bar';
 import { Sheet } from './ui/Sheet';
+import { Labels } from './ui/Labels';
 import { useStudio } from './model/store';
 
 const typing = (e: KeyboardEvent) => {
@@ -12,6 +13,7 @@ const typing = (e: KeyboardEvent) => {
 export function App() {
   const toast = useStudio((s) => s.toast);
   const sheetOpen = useStudio((s) => s.sheetOpen);
+  const printing = useStudio((s) => !!s.printing);
   const empty = useStudio((s) => s.loaded && s.devices.length === 0);
 
   useEffect(() => {
@@ -43,7 +45,7 @@ export function App() {
   }, []);
 
   return (
-    <div className={`app ${sheetOpen ? 'sheet-open' : ''}`}>
+    <div className={`app ${sheetOpen ? 'sheet-open' : ''} ${printing ? 'printing' : ''}`}>
       <Canvas />
       {empty && (
         <div className="empty">
@@ -57,6 +59,7 @@ export function App() {
       <Bar />
       <Sheet />
       <div className="hint">Drag from jack to jack to run a cable · Alt places off the grid · Middle or right drag pans</div>
+      {printing && <Labels />}
       {toast && (
         <div className="toast" role="status">
           {toast}

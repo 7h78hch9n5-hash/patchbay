@@ -15,6 +15,7 @@ export const PatchBayNode = memo(function PatchBayNode({ id }: NodeProps) {
   // A little air every eight points, as on a real bay.
   const cell = (n: number) => `bay-cell${n > 1 && (n - 1) % 8 === 0 ? ' gap' : ''}`;
   const modes = new Set(d.bay.normals);
+  const rot = !!d.bay.rotated;
   const sub = `${d.bay.channels} points · ${modes.size === 1 ? NORMAL_NAMES[d.bay.normals[0]].toLowerCase() : 'mixed'}`;
 
   const jacks = (row: 't' | 'b', side: 'f' | 'r') => (
@@ -24,7 +25,7 @@ export const PatchBayNode = memo(function PatchBayNode({ id }: NodeProps) {
           <Jack
             device={d.id}
             port={bayPortId(row, side, n)}
-            position={side === 'r' && row === 't' ? Position.Top : Position.Bottom}
+            position={side === 'f' ? Position.Bottom : rot ? (row === 't' ? Position.Left : Position.Right) : row === 't' ? Position.Top : Position.Bottom}
             className={side === 'f' ? 'front' : 'rear'}
             title={`${n} ${row === 't' ? 'top' : 'bottom'}, ${side === 'f' ? 'front: patch cables' : 'rear: wiring to gear'}`}
           />
@@ -46,15 +47,15 @@ export const PatchBayNode = memo(function PatchBayNode({ id }: NodeProps) {
   );
 
   return (
-    <div className="block bay">
+    <div className={`block bay ${rot ? 'rot' : ''}`}>
       <div className="block-head">
         <div className="eyebrow">
           <span>Patch bay</span>
-          <span className="full">{sub}</span>
         </div>
         <div className="block-title">
           <span className="block-name">{d.name}</span>
         </div>
+        <div className="bay-sub">{sub}</div>
       </div>
       <div className="bay-rows">
         {jacks('t', 'r')}

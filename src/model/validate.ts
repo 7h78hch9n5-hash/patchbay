@@ -34,10 +34,14 @@ export function canConnect(s: Pick<Studio, 'devices' | 'cables'>, a: PortRef, b:
       if (!sends(pa) && !sends(pb)) return { ok: false, why: 'Both of those are inputs.' };
     }
   }
+  // A computer's USB jack stands for all its ports and hubs: it takes any number of cables.
+  const many = (d: Device, p: Port) => d.category === 'computer' && p.kind === 'usb';
+  const single = [...(many(da, pa) ? [] : [key(a)]), ...(many(db, pb) ? [] : [key(b)])];
   for (const c of s.cables) {
     if (c.id === ignoreCable) continue;
+    if ((key(c.from) === key(a) && key(c.to) === key(b)) || (key(c.from) === key(b) && key(c.to) === key(a))) return { ok: false, why: 'Those two are already joined.' };
     for (const end of [c.from, c.to])
-      if (key(end) === key(a) || key(end) === key(b)) return { ok: false, why: 'That jack already has a cable in it.' };
+      if (single.includes(key(end))) return { ok: false, why: 'That jack already has a cable in it.' };
   }
   return { ok: true, kind };
 }

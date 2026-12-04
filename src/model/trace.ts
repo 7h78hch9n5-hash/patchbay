@@ -104,6 +104,18 @@ export function pointLabel(ix: Index, bay: Device, row: 't' | 'b', n: number): s
   return `${d.name} ${findPort(d, other.port)?.name ?? ''}`.trim();
 }
 
+/** The gear and jack wired to the rear of a bay point, apart, for a label. A person's own label comes back as the device. */
+export function pointParts(ix: Index, bay: Device, row: 't' | 'b', n: number): { device: string; port: string } | null {
+  const own = bay.bay?.labels?.[bayPortId(row, 'f', n)];
+  if (own) return { device: own, port: '' };
+  const rear = { device: bay.id, port: bayPortId(row, 'r', n) };
+  const c = ix.byPort.get(key(rear))?.[0];
+  if (!c) return null;
+  const other = key(c.from) === key(rear) ? c.to : c.from;
+  const d = ix.devices.get(other.device);
+  return d ? { device: d.name, port: findPort(d, other.port)?.name ?? '' } : null;
+}
+
 /** The jack at the other end of the cable in this jack, if any. */
 export function otherEnd(ix: Index, ref: PortRef): PortRef | null {
   const c = ix.byPort.get(key(ref))?.[0];

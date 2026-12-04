@@ -6,8 +6,10 @@ type Side = 'L' | 'R';
 /** "Output L" → stem "output", side L. A lone letter only counts after a space or mark, so "Filter" is not a right side. */
 export function stereoSide(name: string): { stem: string; side: Side } | null {
   const m = /^(?:(.*?)[\s._\-/]+)?(l|r|left|right)$/i.exec(name.trim()) ?? /^(.*?)(left|right)$/i.exec(name.trim());
-  if (!m) return null;
-  return { stem: (m[1] ?? '').trim().toLowerCase(), side: m[2][0].toUpperCase() as Side };
+  if (m) return { stem: (m[1] ?? '').trim().toLowerCase(), side: m[2][0].toUpperCase() as Side };
+  // Side first: "L OUT", "Left in".
+  const lead = /^(l|r|left|right)[\s._\-/]+(.+)$/i.exec(name.trim());
+  return lead ? { stem: lead[2].trim().toLowerCase(), side: lead[1][0].toUpperCase() as Side } : null;
 }
 
 /** The other half of a gear jack's stereo pair: same name but for L/R, same kind and direction. */

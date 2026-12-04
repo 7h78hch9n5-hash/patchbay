@@ -71,7 +71,8 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
   cursor: crosshair;
   transition: transform 120ms, box-shadow 120ms;
 }
-.react-flow__handle.jack:not(.unplugged) { background: var(--plug, var(--hole)); border-color: var(--plug, var(--hole)); }
+/* Plugged: the hole is filled. */
+.react-flow__handle.jack:not(.unplugged) { background: var(--hole); }
 .port-col.outs .react-flow__handle.jack { left: calc(100% - 11px); }
 .react-flow__handle.jack:hover, .react-flow__handle.jack.lit { transform: translate(-50%, -50%) scale(1.35); }
 .react-flow__handle.jack.lit { box-shadow: 0 0 0 2px #fff; }
@@ -121,6 +122,29 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .normal.broken::before, .normal.broken::after { background: var(--ctl-track); }
 .normal:hover { background: var(--ctl-section); border-radius: 4px; }
 .bay-side { position: absolute; left: -2px; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); writing-mode: vertical-rl; transform: rotate(180deg); }
+
+/* The bay's own header is centred across it. */
+.bay .block-head { text-align: center; }
+.bay .eyebrow, .bay .block-title { justify-content: center; }
+.bay-sub { font-size: 10.5px; color: var(--ink-3); margin-top: 2px; }
+
+/* A quarter turn: points run down the card and labels read level. */
+.bay.rot .bay-rows { display: flex; justify-content: center; }
+.bay.rot .bay-row { flex-direction: column; }
+.bay.rot .bay-cell { width: auto; height: var(--cell); }
+.bay.rot .bay-cell.gap { margin-left: 0; margin-top: 8px; }
+.bay.rot .bay-nums .bay-cell { width: 20px; height: var(--cell); }
+.bay.rot .bay-labels .bay-cell { width: 116px; height: var(--cell); padding: 0 6px; align-items: center; }
+.bay.rot .bay-labels.top .bay-cell { justify-content: flex-end; }
+.bay.rot .bay-labels.bottom .bay-cell { justify-content: flex-start; }
+.bay.rot .bay-label { writing-mode: horizontal-tb; transform: none; max-height: none; max-width: 104px; }
+.bay.rot .bay-jacks .bay-cell { width: 22px; height: var(--cell); }
+.bay.rot .bay-rear .bay-cell { width: 12px; height: var(--cell); }
+.bay.rot .react-flow__handle.jack { left: 50%; top: 50%; }
+.bay.rot .bay-rear.top .react-flow__handle.jack { left: 0; top: 50%; }
+.bay.rot .bay-rear.bottom .react-flow__handle.jack { left: 100%; top: 50%; }
+.bay.rot .bay-normals .bay-cell { width: 16px; height: var(--cell); }
+.bay.rot .normal { width: var(--cell); height: 16px; flex: none; transform: rotate(-90deg); }
 
 /* ---------- cables ---------- */
 .cable { fill: none; stroke-width: 3; stroke-linecap: round; transition: opacity 160ms; }
@@ -291,4 +315,35 @@ a:hover { text-decoration-color: var(--ctl-ink); }
   .toast { bottom: 76px; max-width: calc(100% - 24px); text-align: center; }
   .field { height: 32px; font-size: 16px; }
   .field.small { height: 28px; font-size: 16px; }
+}
+
+/* ---------- label sheet ---------- */
+.labels { position: absolute; inset: 0; z-index: 20; background: #0b0b0c; display: flex; }
+.labels-tools { width: 320px; flex: none; padding: 20px; background: var(--ctl-sheet); overflow: auto; }
+.labels-title { font-weight: 600; font-size: 15px; margin-bottom: 14px; }
+.labels-title span { display: block; font-weight: 400; font-size: 12px; color: var(--ctl-dim); margin-top: 6px; line-height: 1.5; }
+.labels-scroll { flex: 1; overflow: auto; padding: 24px; }
+.sheet-paper { background: #fff; color: #000; box-sizing: border-box; font-family: Helvetica, Arial, sans-serif; }
+.sheet-head { font-size: 9pt; margin-bottom: 4mm; }
+.strip-group { margin-bottom: 7mm; }
+.strip-name { font-size: 8pt; font-weight: 700; margin-bottom: 2mm; }
+.strip-line { display: flex; align-items: center; gap: 3mm; margin-bottom: 4mm; break-inside: avoid; }
+.strip-range { font-size: 7pt; width: 10mm; flex: none; color: #555; }
+.strip { display: flex; outline: 0.2mm solid #000; box-sizing: border-box; }
+.strip-cell { box-sizing: border-box; border-left: 0.15mm solid #999; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; line-height: 1.1; text-align: center; white-space: nowrap; }
+.strip-cell:first-child { border-left: 0; }
+.strip-cell b, .strip-cell span { max-width: 100%; overflow: hidden; text-overflow: clip; }
+.ruler { margin-top: 8mm; font-size: 7pt; color: #555; display: flex; align-items: center; gap: 3mm; }
+.ruler-bar { width: 100mm; height: 2mm; border: 0.2mm solid #000; border-top: 0; box-sizing: border-box; flex: none; }
+@media (max-width: 819px) {
+  .labels { flex-direction: column; }
+  .labels-tools { width: auto; max-height: 46%; }
+}
+@media print {
+  html, body, #root, .app { height: auto !important; overflow: visible !important; background: #fff !important; }
+  .app.printing > :not(.labels) { display: none !important; }
+  .labels { position: static; display: block; background: #fff; }
+  .labels-tools { display: none; }
+  .labels-scroll { padding: 0; overflow: visible; }
+  .sheet-paper { padding: 0 !important; width: auto !important; min-height: 0 !important; }
 }
