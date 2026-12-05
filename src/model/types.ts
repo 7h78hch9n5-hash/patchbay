@@ -86,7 +86,7 @@ export interface CardStyle {
   jack: number;
   caps: boolean;
 }
-export const DEFAULT_CARD: CardStyle = { name: 15, text: 11, width: 256, radius: 14, row: 20, jack: 10, caps: true };
+export const DEFAULT_CARD: CardStyle = { name: 18, text: 9, width: 192, radius: 2, row: 17, jack: 8, caps: true };
 
 export interface Studio {
   version: 1;
